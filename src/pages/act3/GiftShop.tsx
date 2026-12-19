@@ -204,7 +204,7 @@ export default function GiftShop({ santa, onBack }: { santa: Santa; onBack: () =
           </Btn>
         )}
         {step === 'track' && (
-          <Btn onClick={() => navigate(wasOfficial ? paths.thanks : paths.promotion)}>{wasOfficial ? '배달 마치기' : '정식 산타 임명장 받기'}</Btn>
+          <Btn onClick={() => navigate(wasOfficial ? paths.ending : paths.promotion)}>{wasOfficial ? '배달 마치기' : '정식 산타 임명장 받기'}</Btn>
         )}
       </Cta>
     </Scene>

@@ -5,6 +5,7 @@ import { navigate } from '../../lib/router'
 import { paths } from '../../lib/routes'
 import { getPendingToken, setSanta } from '../../lib/session'
 import type { QA } from '../../lib/types'
+import Interviewer from './Interviewer'
 import './act1.css'
 
 const QUESTIONS: { q: string; options: string[] }[] = [
@@ -144,18 +145,12 @@ export default function Apply() {
   )
 }
 
-/** 면접실. 산타는 숨 쉬고 깜빡이며 받아 적고, talk(질문)가 바뀔 때마다 잠깐 말한다 */
+/** 면접실 */
 function Office({ talk }: { talk: string }) {
-  const part = (name: string) => `/pixel/char/santa-interviewer${name}.webp`
   return (
     <div className="iv-stage">
       <img className="iv-office" src="/pixel/bg/interview.webp" alt="" draggable={false} />
-      <div className="iv-santa" role="img" aria-label="지원서를 들고 있는 산타 면접관">
-        <img src={part('')} alt="" draggable={false} />
-        <img className="iv-eyes" src={part('-eyes')} alt="" draggable={false} />
-        <img key={talk} className="iv-mouth" src={part('-mouth')} alt="" draggable={false} />
-        <img className="iv-hand" src={part('-hand')} alt="" draggable={false} />
-      </div>
+      <Interviewer talk={talk} />
     </div>
   )
 }

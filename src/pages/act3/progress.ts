@@ -35,7 +35,7 @@ export function resumeTarget(): string | null {
 
 /** 처음부터 다시: 이 브라우저에 저장된 진행 기록을 지운다 (인트로 본 기록은 유지) */
 export function clearProgress() {
-  for (const k of ['santa', 'gift', 'lastToken', 'pendingToken', 'statue', 'nickname', 'sentTokens', 'drawn', KEY]) {
+  for (const k of ['santa', 'gift', 'lastToken', 'pendingToken', 'statue', 'nickname', 'sentTokens', 'drawn', 'visitedPlace', KEY]) {
     try {
       localStorage.removeItem(k)
     } catch {

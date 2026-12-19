@@ -5,13 +5,14 @@ import { getSanta } from './lib/session'
 import Intro from './pages/intro/Intro'
 import Landing from './pages/act1/Landing'
 import Apply from './pages/act1/Apply'
-import { Hired, Mission, Report } from './pages/act1/Result'
+import Mission from './pages/act1/Mission'
+import { Hired, Report } from './pages/act1/Result'
 import Draw from './pages/act2/Draw'
 import Share from './pages/act2/Share'
 import FriendReceive from './pages/act2/FriendReceive'
 import Merged from './pages/act2/Merged'
 import Promotion from './pages/act3/Promotion'
-import Donate, { Thanks } from './pages/act3/Donate'
+import Donate from './pages/act3/Donate'
 import Ending from './pages/act3/Ending'
 import Inbox from './pages/inbox/Inbox'
 
@@ -30,7 +31,6 @@ const ROUTES: [pattern: string, render: (p: Record<string, string>) => ReactElem
   [paths.merged(':token'), (p) => <Merged key={p.token} token={p.token} />],
   [paths.promotion, () => <Promotion />],
   [paths.donate, () => <Donate />],
-  [paths.thanks, () => <Thanks />],
   [paths.ending, () => <Ending />],
   [paths.inbox, () => <Inbox />],
 ]

@@ -4,7 +4,8 @@
 //                               ├→ story → recruit → interview → result → hired → mission → draw → sent → merged
 //   [직접 들어온 사람] ─────────┘                     (받은 링크가 있으면 draw 대신 open → merged) ┘
 //
-//   merged 에서 짝이 맞으면 promotion → donate → thanks → ending, 다르면 sent 로 다시 가거나 donate 로 간다.
+//   merged 에서 짝이 맞으면 promotion → donate → ending, 다르면 sent 로 다시 간다.
+//   어디서든 후원하기를 누르면 정식 산타 임명(promotion)을 먼저 거쳐 donate 로 간다.
 //   이미 산타인 사람이 story 로 오면 recruit 의 이어서 하기로 보낸다.
 export const paths = {
   // 친구가 받은 링크 (UI-19)
@@ -27,9 +28,8 @@ export const paths = {
   merged: (token: string) => `/merged/${token}`,
   // 정식 산타 임명 (UI-22)
   promotion: '/promotion',
-  // 후원, 감사, 엔딩 (UI-23~25)
+  // 후원처 고르기, 감사 인사와 엔딩 (UI-23~25)
   donate: '/donate',
-  thanks: '/thanks',
   ending: '/ending',
   // 언제든 들르는 곳
   inbox: '/inbox',
@@ -47,4 +47,5 @@ export const LEGACY: [pattern: string, to: (token: string) => string][] = [
   ['/gift', () => paths.draw],
   ['/report', () => paths.draw],
   ['/review', () => paths.donate],
+  ['/thanks', () => paths.ending],
 ]

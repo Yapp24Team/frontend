@@ -5,12 +5,12 @@
 .a3-cert small { margin-top: calc(6 * var(--v)); font-size: calc(12 * var(--v)); }
 
 /* UI-23 후원 대상 */
-.a3-places { display: grid; gap: calc(10 * var(--v)); width: 100%; margin-top: calc(18 * var(--v)); }
+.a3-places { display: grid; gap: calc(16 * var(--v)); width: 100%; margin-top: calc(35 * var(--v)); }
 .a3-places button {
   display: flex;
   align-items: center;
   gap: calc(14 * var(--v));
-  min-height: calc(80 * var(--v));
+  min-height: calc(88 * var(--v));
   padding: 0 calc(15 * var(--v));
   border: 1.5px solid transparent;
   border-radius: calc(16 * var(--v));
@@ -26,6 +26,12 @@
 .a3-places img { flex: none; width: calc(52 * var(--v)); height: calc(50 * var(--v)); object-fit: contain; }
 .a3-places b { display: block; margin-bottom: calc(4 * var(--v)); font-size: calc(18 * var(--t)); font-weight: 400; }
 
+/* UI-24 감사 인사. 엔딩의 눈밭 위에 카드로 얹는다 */
+.a3-thanks { display: flex; align-items: center; gap: calc(14 * var(--v)); width: 100%; margin-bottom: calc(18 * var(--v)); padding: calc(12 * var(--v)) calc(16 * var(--v)); border-radius: calc(16 * var(--v)); background: rgb(255 248 233 / 94%); color: var(--plum); font-size: calc(13 * var(--t)); line-height: 1.4; text-align: left; word-break: keep-all; }
+.a3-thanks img { flex: none; width: calc(76 * var(--v)); height: calc(76 * var(--v)); object-fit: contain; }
+.a3-thanks b { display: block; margin-bottom: calc(4 * var(--v)); color: var(--red); font-size: calc(18 * var(--t)); font-weight: 400; }
+.a3-thanks p { margin: 0; }
+
 /* UI-25: 글은 버튼 바로 위 눈밭에 둔다 */
-.a3-bye { margin-top: auto; padding-bottom: calc(28 * var(--v)); }
+.a3-bye { width: 100%; margin-top: auto; padding-bottom: calc(28 * var(--v)); }
 .a3-bye + .sc-cta { margin-top: 0; }
