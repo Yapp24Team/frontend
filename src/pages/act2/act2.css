@@ -675,3 +675,125 @@
 .a2-notice-gap {
   padding-top: 66px;
 }
+
+/* 받는 친구: 선물상자 도착 */
+.a2-fr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.a2-fr-from {
+  margin: 8px 0 0;
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.4;
+}
+.a2-fr-from b {
+  color: var(--red-20);
+}
+.a2-fr-box {
+  width: 150px;
+  height: auto;
+  image-rendering: pixelated;
+  transform-origin: 50% 90%;
+  animation: a2-fr-shake 1.6s ease-in-out infinite;
+}
+@keyframes a2-fr-shake {
+  0%, 60%, 100% { transform: rotate(0); }
+  66% { transform: rotate(-8deg); }
+  72% { transform: rotate(8deg); }
+  78% { transform: rotate(-6deg); }
+  84% { transform: rotate(6deg); }
+  90% { transform: rotate(-3deg); }
+}
+.a2-fr-lock {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.a2-fr-lock b {
+  color: var(--red-20);
+}
+.a2-fr-form {
+  width: 100%;
+  text-align: left;
+}
+.a2-fr-notice {
+  width: 100%;
+}
+.a2-fr-toggle {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--green-20);
+  font-family: var(--font-body);
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .a2-fr-box { animation: none; }
+}
+
+/* 받는 친구: 공개 */
+.a2-rv {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+.a2-rv-title {
+  margin: 12px 0 0;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 1.3;
+}
+.a2-rv-stage {
+  width: 100%;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.a2-rv-drum {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 18px;
+  color: var(--gray-6);
+  letter-spacing: 2px;
+}
+.a2-rv-mine,
+.a2-rv-miss > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-body);
+}
+.a2-rv-mine img {
+  width: 110px;
+  image-rendering: pixelated;
+}
+.a2-rv-pair {
+  width: 150px;
+  image-rendering: pixelated;
+}
+.a2-rv-miss {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+}
+.a2-rv-miss img {
+  width: 100px;
+  image-rendering: pixelated;
+}
+.a2-rv-miss span {
+  font-size: 13px;
+  color: var(--gray-6);
+}

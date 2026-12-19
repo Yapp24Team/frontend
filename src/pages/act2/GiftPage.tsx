@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { api } from '../../lib/api'
 import { navigate } from '../../lib/router'
 import { paths } from '../../lib/routes'
 import { getSanta, setGift, setLastToken } from '../../lib/session'
-import type { GiftType } from '../../lib/types'
+import { GIFTS, giftImage } from '../../lib/types'
+import { GiftGacha } from '../../components/motion'
 import { BottomCTA, Button, Choice, DeptBar, Page, TextField, toast } from '../../components/ui'
 import { Head, MESSAGE_EXAMPLES, Pop, Wait, errMsg } from './shared'
-import { GiftGrid, LetterPreview } from './send/GiftGrid'
+import { LetterPreview } from './send/GiftGrid'
 import './send/send.css'
 import { useProgress } from '../act3/progress'
 
@@ -15,7 +16,13 @@ const REASONS = ['연애 공백 3년 이상', '크리스마스 계획 없음 확
 export default function GiftPage() {
   const santa = getSanta()
   useProgress(santa ? paths.send : null)
-  const [type, setType] = useState<GiftType | null>(null)
+  const type = santa?.giftType ?? null
+  const drawKey = `drawn-${santa?.id ?? 0}`
+  const [drawn, setDrawn] = useState(() => sessionStorage.getItem(drawKey) === '1')
+  const onDrawn = useCallback(() => {
+    sessionStorage.setItem(drawKey, '1')
+    setDrawn(true)
+  }, [drawKey])
   const [message, setMessage] = useState('')
   const [friend, setFriend] = useState('')
   const [reason, setReason] = useState(REASONS[1])
@@ -28,10 +35,10 @@ export default function GiftPage() {
   if (!santa) return null
 
   const text = message.trim()
-  const friendReady = !!type && !!text && !!friend.trim()
+  const friendReady = drawn && !!type && !!text && !!friend.trim()
 
   const sendFriend = async () => {
-    if (!type) return toast('반쪽 선물을 하나 골라 주십시오.')
+    if (!type) return toast('반쪽을 먼저 뽑아 주십시오.')
     if (!text) return toast('받는 사람에게 남길 한마디를 적어 주십시오.')
     if (!friend.trim()) return toast('친구 별명을 적어 주십시오.')
     setBusy(true)
@@ -55,7 +62,7 @@ export default function GiftPage() {
   if (busy) {
     return (
       <Page bg="snow">
-        <DeptBar dept="hr" step="3/5" />
+        <DeptBar />
         <Wait message="인사팀이 통지서를 작성 중입니다" />
       </Page>
     )
@@ -63,16 +70,22 @@ export default function GiftPage() {
 
   return (
     <Page bg="snow">
-      <DeptBar dept="hr" step="3/5" />
+      <DeptBar />
       <div className="a2-body">
-        <Head
-          eyebrow="STEP 3. 반쪽 보내기"
-          mood="wink"
-          title="보낼 반쪽 선물을 골라 주십시오"
-          sub="여덟 가지 중 하나를 고르고 한마디를 남겨 주십시오. 남은 반쪽은 산타가 책임지고 처리합니다."
-        />
-
-        <GiftGrid value={type} onChange={setType} />
+        {!drawn ? (
+          <GiftGacha type={type!} label="면접 답변으로 정해진 당신의 반쪽" onDone={onDrawn} />
+        ) : (
+          <>
+            <Head eyebrow="STEP 3. 반쪽 보내기" mood="wink" title="당신의 반쪽" />
+            <Pop>
+              <div className="sd-mine">
+                <img src={giftImage(type!, 'half')} alt="" />
+                <div>
+                  <b>{GIFTS.find((g) => g.type === type)?.name ?? ''}</b>
+                  <p>면접 답변이 같은 친구와 짝이 맞습니다</p>
+                </div>
+              </div>
+            </Pop>
         <Pop i={4}>
           <div className="a2-stack">
             <TextField
@@ -107,13 +120,17 @@ export default function GiftPage() {
             <Choice options={REASONS} value={reason} onChange={setReason} />
           </div>
         </Pop>
+          </>
+        )}
       </div>
 
+      {drawn ? (
       <BottomCTA>
         <Button full color="red" onClick={sendFriend} disabled={!friendReady}>
           제보 통지서 발송
         </Button>
       </BottomCTA>
+      ) : null}
     </Page>
   )
 }

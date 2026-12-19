@@ -2,14 +2,14 @@
 //
 //   [친구가 받은 링크] shareLink ┐
 //                               ├→ story → recruit → interview → result → send → sent → review → donate → promotion
-//   [직접 들어온 사람] ─────────┘                                    └ 받은 링크가 있으면 reply → merged → review
+//   [직접 들어온 사람] ─────────┘                                    └ 받은 링크가 있으면 open → review
 //
 //   sent 에서 친구가 답례하면 merged 로 넘어가고, merged 다음도 review 다.
-//   이미 산타인 사람이 story 로 오면 recruit 의 이어하기 화면으로 보낸다.
+//   이미 산타인 사람이 story 로 오면 recruit 의 내 진행 현황으로 보낸다.
 export const paths = {
-  // 0. 친구가 받은 링크 (선물깡)
+  // 0. 친구가 받은 링크 (선물상자 도착)
   shareLink: (token: string) => `/share/${token}`,
-  reply: (token: string) => `/share/${token}/reply`,
+  open: (token: string) => `/share/${token}/open`, // 합격한 뒤 선물상자를 열어 반쪽을 맞춰 본다
   // 1. 스토리 (메인)
   story: '/',
   // 2. 채용 공고
@@ -30,17 +30,16 @@ export const paths = {
   promotion: '/promotion',
   // 언제든 들르는 곳
   inbox: '/inbox',
-  plaza: '/plaza',
 } as const
 
 /** 예전 주소 → 지금 주소. 이미 퍼진 공유 링크(/x/:token)가 있으니 지우지 않는다 */
 export const LEGACY: [pattern: string, to: (token: string) => string][] = [
   ['/x/:token', paths.shareLink],
-  ['/x/:token/reply', paths.reply],
+  ['/x/:token/open', paths.open],
+  ['/x/:token/reply', paths.open],
   ['/intro', () => paths.story],
   ['/apply', () => paths.interview],
   ['/appointment', () => paths.result],
   ['/gift', () => paths.send],
   ['/report', () => paths.send],
-  ['/tree', () => paths.plaza],
 ]

@@ -10,18 +10,17 @@ import Result from './pages/act1/Result'
 import GiftPage from './pages/act2/GiftPage'
 import Share from './pages/act2/Share'
 import FriendReceive from './pages/act2/FriendReceive'
-import Reply from './pages/act2/Reply'
+import Reveal from './pages/act2/Reveal'
 import Merged from './pages/act2/Merged'
 import Review from './pages/act2/Review'
 import Donate from './pages/act3/Donate'
 import Promotion from './pages/act3/Promotion'
-import TreePage from './pages/act3/TreePage'
 import Inbox from './pages/inbox/Inbox'
 
 // 서비스 흐름 순서 (흐름 설명은 lib/routes.ts)
 const ROUTES: [pattern: string, render: (p: Record<string, string>) => ReactElement][] = [
   [paths.shareLink(':token'), (p) => <FriendReceive token={p.token} />],
-  [paths.reply(':token'), (p) => <Reply token={p.token} />],
+  [paths.open(':token'), (p) => <Reveal token={p.token} />],
   [paths.story, () => (getSanta() ? <Redirect to={paths.recruit} /> : <Intro />)],
   [paths.recruit, () => <Landing />],
   [paths.interview, () => <Apply />],
@@ -33,7 +32,6 @@ const ROUTES: [pattern: string, render: (p: Record<string, string>) => ReactElem
   [paths.donate, () => <Donate />],
   [paths.promotion, () => <Promotion />],
   [paths.inbox, () => <Inbox />],
-  [paths.plaza, () => <TreePage />],
 ]
 
 function Redirect({ to }: { to: string }) {

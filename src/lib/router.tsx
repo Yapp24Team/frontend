@@ -18,7 +18,7 @@ export function navigate(path: string, replace = false) {
   window.scrollTo(0, 0)
 }
 
-// "/share/:token/reply" 같은 패턴을 매칭해 파라미터를 돌려준다
+// "/share/:token/open" 같은 패턴을 매칭해 파라미터를 돌려준다
 export function match(pattern: string, path: string): Record<string, string> | null {
   const p = pattern.replace(/\/$/, '').split('/')
   const a = path.replace(/\/$/, '').split('/')

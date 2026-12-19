@@ -61,12 +61,12 @@ export default function Share({ token }: { token: string }) {
 
   const friend = ex?.friendName ?? '친구'
   const link = shareUrl(token, ex?.fromGift.type ?? getGift()?.type)
-  const message = `[산타 인사팀] ${friend}님, 솔로로 제보되셨습니다 ${link}`
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(message)
+      // 붙여넣기 했을 때 링크만 들어가야 한다. 안내 문구는 공유하기에서만 함께 보낸다
+      await navigator.clipboard.writeText(link)
       toast('링크를 복사했습니다. 친구에게 보내 주십시오.')
     } catch {
       toast('복사에 실패했습니다. 직접 선택해 복사해 주십시오.')

@@ -11,8 +11,8 @@
 }
 .ib-h {
   margin: 0 0 4px;
-  font-family: var(--font-brand);
-  font-weight: 400;
+  font-family: var(--font-body);
+  font-weight: 800;
   font-size: var(--fs-sub2);
   color: var(--red-10);
 }
@@ -64,3 +64,90 @@
 .ib-steps { display: flex; gap: 4px; }
 .ib-steps i { width: 22px; height: 6px; border-radius: 3px; background: var(--gray-2); }
 .ib-steps i.on { background: var(--green-20); }
+.ib-summary { margin: 0; text-align: center; font-weight: 700; font-size: var(--fs-body2); color: var(--gold-60); }
+.ib-emptybox { align-items: center; text-align: center; }
+.ib-emptybox .ib-gift { width: 64px; height: 64px; }
+.ib-card { display: flex; flex-direction: column; gap: 4px; }
+.ib-retry {
+  align-self: flex-end;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--gray-3);
+  background: var(--white);
+  font-family: var(--font-body);
+  font-size: var(--fs-cap);
+  font-weight: 700;
+  color: var(--gray-8);
+  cursor: pointer;
+}
+.ib-tag.is-ok { background: var(--green-20); color: var(--white); }
+.ib-tag.is-no { background: var(--gray-2); color: var(--gray-7); }
+.ib-docs { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 4px 0 8px; }
+.ib-docs-h { font-size: var(--fs-cap); color: var(--green-80); }
+.ib-docs button {
+  background: none;
+  border: none;
+  padding: 6px 2px;
+  font-family: var(--font-body);
+  font-size: var(--fs-cap);
+  color: var(--white);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* 편지 모양 메시지함: 섹션은 항공우편 봉투, 항목은 편지지 한 장 */
+.ib-sec {
+  position: relative;
+  padding: 22px 14px 14px;
+  background: var(--gold-105);
+  border: 0;
+  border-radius: 6px;
+  box-shadow: 0 2px 0 var(--gold-80);
+}
+/* 봉투 테두리의 빨강 초록 사선 무늬 */
+.ib-sec::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  padding: 5px;
+  background: repeating-linear-gradient(135deg, var(--red-20) 0 10px, var(--white) 10px 16px, var(--green-20) 16px 26px, var(--white) 26px 32px);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+/* 봉투 위쪽 뚜껑 */
+.ib-sec::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 70%;
+  height: 16px;
+  transform: translateX(-50%);
+  background: linear-gradient(to bottom right, transparent 49%, var(--gold-80) 50%) left / 50% 100% no-repeat,
+    linear-gradient(to bottom left, transparent 49%, var(--gold-80) 50%) right / 50% 100% no-repeat;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.ib-h {
+  font-family: var(--font-body);
+  font-weight: 800;
+  color: var(--red-10);
+}
+.ib-item {
+  position: relative;
+  background: var(--white);
+  border: 1px solid var(--gold-80);
+  border-radius: 4px;
+  /* 편지지 줄 */
+  background-image: repeating-linear-gradient(transparent 0 23px, var(--red-60) 23px 24px);
+}
+.ib-gift {
+  padding: 2px;
+  border: 2px dashed var(--red-40);
+  border-radius: 4px;
+  background: var(--white);
+}

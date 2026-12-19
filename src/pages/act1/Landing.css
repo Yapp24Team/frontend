@@ -148,3 +148,78 @@
   transition: transform 0.2s;
 }
 .landing-logo-img.is-wink { transform: rotate(-3deg) scale(1.03); }
+
+/* 다시 온 산타의 내 상태 카드 */
+.landing-me {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 2px solid var(--green-20);
+  border-radius: var(--radius-m);
+  background: var(--gold-105);
+  color: var(--gray-10);
+}
+.landing-me-name { margin: 0; font-weight: 700; font-size: var(--fs-sub2); color: var(--red-20); }
+.landing-me-sub { margin: 0; font-size: var(--fs-body2); color: var(--gray-8); }
+.landing-me-steps { display: flex; gap: 4px; margin: 4px 0 0; padding: 0; list-style: none; }
+.landing-me-step { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.landing-me-step i { height: 6px; border-radius: 3px; background: var(--gray-2); }
+.landing-me-step span { font-size: 10px; line-height: 1.2; color: var(--gray-6); word-break: keep-all; }
+.landing-me-step.is-done i { background: var(--green-20); }
+.landing-me-step.is-now i { background: var(--red-20); }
+.landing-me-step.is-now span { color: var(--red-20); font-weight: 700; }
+.landing-restart {
+  align-self: flex-end;
+  background: none;
+  border: none;
+  padding: 4px 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-cap);
+  color: var(--gray-6);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* 내 상태 카드: 이름과 메시지함 편지 */
+.landing-me { position: relative; }
+.landing-me-title {
+  margin: 0 64px 4px 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-title4);
+  font-weight: 800;
+  color: var(--red-10);
+  line-height: 1.25;
+  word-break: keep-all;
+}
+.landing-mail {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.landing-mail:active { transform: translateY(1px); }
+.landing-mail-label { font-family: var(--font-body); font-size: 11px; font-weight: 700; color: var(--red-10); }
+.landing-mail-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--red-20);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
