@@ -1,0 +1,31 @@
+/* UI-22 임명장 */
+.a3-cert > div { inset: calc(114 * var(--v)) calc(50 * var(--v)) auto; height: calc(104 * var(--v)); color: var(--plum); line-height: 1.3; }
+.a3-cert span { color: var(--red); font-size: calc(19 * var(--v)); }
+.a3-cert b { margin-top: calc(9 * var(--v)); font-size: calc(26 * var(--v)); line-height: 1.2; }
+.a3-cert small { margin-top: calc(6 * var(--v)); font-size: calc(12 * var(--v)); }
+
+/* UI-23 후원 대상 */
+.a3-places { display: grid; gap: calc(16 * var(--v)); width: 100%; margin-top: calc(35 * var(--v)); }
+.a3-places button {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--v));
+  min-height: calc(88 * var(--v));
+  padding: 0 calc(15 * var(--v));
+  border: 1.5px solid transparent;
+  border-radius: calc(16 * var(--v));
+  background: var(--white);
+  color: var(--plum);
+  font-size: calc(13 * var(--t));
+  text-align: left;
+  touch-action: manipulation;
+  transition: background 0.15s;
+}
+.a3-places button[aria-checked='true'] { background: #fbdde5; }
+.a3-places button:focus-visible { outline: 3px solid var(--gold-45); }
+.a3-places img { flex: none; width: calc(52 * var(--v)); height: calc(50 * var(--v)); object-fit: contain; }
+.a3-places b { display: block; margin-bottom: calc(4 * var(--v)); font-size: calc(18 * var(--t)); font-weight: 400; }
+
+/* UI-25: 글은 버튼 바로 위 눈밭에 둔다 */
+.a3-bye { margin-top: auto; padding-bottom: calc(28 * var(--v)); }
+.a3-bye + .sc-cta { margin-top: 0; }

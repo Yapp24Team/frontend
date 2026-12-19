@@ -1,171 +1,168 @@
-import { useCallback, useEffect, useState } from 'react'
-import { motion } from 'motion/react'
+import { useEffect, useState } from 'react'
+import { confettiBurst } from '../../components/motion/confetti'
+import { Btn, Cta, Message, Notice, Pic, Scene, Txt, errMsg, toast, usePreload } from '../../components/scene'
 import { api } from '../../lib/api'
+import { nicknameOf, openLink } from '../../lib/links'
+import { markSeen } from '../../lib/mail'
 import { navigate } from '../../lib/router'
 import { paths } from '../../lib/routes'
-import type { Exchange } from '../../lib/types'
-import { BottomCTA, Button, DeptBar, Page } from '../../components/ui'
-import { GiftMerge, NoticeUnfold, confettiBurst } from '../../components/motion'
-import { CountUp, EmptyState, Head, Pop, Sparkles, Wait, stripNoticeTitle } from './shared'
-import { HalfGiftArt, PairGiftArt } from '../../components/art'
-import { getSanta } from '../../lib/session'
+import { getSanta, setSanta } from '../../lib/session'
+import { giftImage, giftName, type Exchange } from '../../lib/types'
 import { useProgress } from '../act3/progress'
+import './act2.css'
 
+type View = { ex: Exchange; names: [string, string] }
+
+/** UI-20 선물 완성 성공, UI-21 다른 선물 결과. 보낸 사람과 받은 친구가 같은 화면을 본다 */
 export default function Merged({ token }: { token: string }) {
-  const [ex, setEx] = useState<Exchange | null>(null)
+  const santa = getSanta()
+  const id = santa?.id
+  const [view, setView] = useState<View | null>(null)
   const [failed, setFailed] = useState(false)
-  const [merged, setMerged] = useState(false)
+  const [busy, setBusy] = useState(false)
   const [tries, setTries] = useState(0)
-  useProgress(getSanta() ? paths.merged(token) : null)
+  usePreload('bg/market.webp', 'bg/cottage.webp', 'card/appointment.webp')
 
   useEffect(() => {
     let alive = true
     api
       .getExchange(token)
-      .then((e) => alive && setEx(e))
+      .then(async (ex) => {
+        const names = await Promise.all([nicknameOf(ex.fromSanta), ex.toSanta ? nicknameOf(ex.toSanta) : ''])
+        if (!alive) return
+        markSeen([token])
+        setView({ ex, names: [names[0], names[1]] })
+      })
       .catch(() => alive && setFailed(true))
     return () => {
       alive = false
     }
   }, [token, tries])
 
-  const onDone = useCallback(() => {
-    setMerged(true)
-    confettiBurst()
-  }, [])
+  const ex = view?.ex
+  const sender = !!id && ex?.fromSanta.id === id
+  const member = sender || (!!id && ex?.toSanta?.id === id)
+  const matched = !!ex?.toGift && ex.fromGift.type === ex.toGift.type
+  useProgress(member ? paths.merged(token) : null)
 
-  if (!ex || !ex.toGift) {
-    return (
-      <Page bg="snow">
-        <DeptBar dept="hr" step="4/5" />
-        {failed ? (
-          <EmptyState
-            title="선물을 찾지 못했습니다"
-            sub="산타 창고에서 해당 선물이 조회되지 않습니다. 다시 한 번 뒤져 보겠습니다."
-            action="다시 찾아보기"
-            onAction={() => {
-              setFailed(false)
-              setTries((n) => n + 1)
-            }}
-          />
-        ) : ex ? (
-          <EmptyState
-            title="아직 반쪽이 도착하지 않았습니다"
-            sub="상대의 답례가 접수되면 선물이 완성됩니다. 산타 인사팀이 독촉 중입니다."
-            action="통지서 화면으로"
-            onAction={() => navigate(paths.sent(token))}
-          />
-        ) : (
-          <Wait message="선물을 꺼내는 중입니다" />
-        )}
-      </Page>
+  useEffect(() => {
+    if (!matched) return
+    const t = window.setTimeout(confettiBurst, 1150)
+    return () => window.clearTimeout(t)
+  }, [matched])
+
+  if (!view || !ex)
+    return failed ? (
+      <Message
+        title="선물을 찾지 못했어요"
+        sub="잠시 후 다시 시도해 주세요."
+        action="다시 시도"
+        onAction={() => {
+          setFailed(false)
+          setTries((n) => n + 1)
+        }}
+      />
+    ) : (
+      <Message wait title="두 반쪽을 맞춰보는 중" />
     )
-  }
 
-  if (ex.matched === false) {
+  if (!ex.toGift)
+    return <Message title="아직 반쪽이 도착하지 않았어요" sub="친구가 선물을 뽑으면 완성돼요." action="링크 다시 보내기" onAction={() => navigate(paths.sent(token), true)} />
+
+  // 내 반쪽을 왼쪽에 둔다
+  const flip = member && !sender
+  const [left, right] = flip ? [ex.toGift.type, ex.fromGift.type] : [ex.fromGift.type, ex.toGift.type]
+  const [leftName, rightName] = flip ? [view.names[1], view.names[0]] : view.names
+
+  const run = (work: () => Promise<string>) => async () => {
+    setBusy(true)
+    try {
+      navigate(await work())
+    } catch (e) {
+      toast(errMsg(e))
+      setBusy(false)
+    }
+  }
+  const promote = run(async () => {
+    const s = await api.promote(id!)
+    setSanta({ ...s, promoted: true })
+    return paths.promotion
+  })
+  const sendAgain = run(async () => paths.sent(await openLink(santa!)))
+
+  // 남의 결과를 링크로 열어 본 사람
+  const join = (
+    <Cta>
+      <Btn onClick={() => navigate(paths.story)} enter>
+        나도 산타 지원하기
+      </Btn>
+    </Cta>
+  )
+
+  if (matched)
     return (
-      <Page bg="snow">
-        <DeptBar />
-        <div className="a2-body">
-          <Head eyebrow="짝이 달라요" mood="sad" title="짝이 맞지 않았습니다" sub="다른 친구와 다시 합쳐보세요" />
-          <Pop i={1}>
-            <div className="a2-rv-miss">
-              <div>
-                <HalfGiftArt type={ex.fromGift.type} size={96} side="left" />
-                <b>{ex.fromGift.name}</b>
-                <span>내 반쪽</span>
-              </div>
-              <div>
-                <HalfGiftArt type={ex.toGift.type} size={96} side="right" />
-                <b>{ex.toGift.name}</b>
-                <span>친구 반쪽</span>
-              </div>
-            </div>
-          </Pop>
+      <Scene kind="gift" bg="market" mail={member}>
+        <Notice>MISSION CLEAR!</Notice>
+        <div className="a2-sum">
+          <figure className="from-left">
+            <Pic src={giftImage(left)} alt={giftName(left)} w={130} h={120} />
+            <figcaption>{leftName}</figcaption>
+          </figure>
+          <b>+</b>
+          <figure className="from-right">
+            <Pic src={giftImage(right)} alt={giftName(right)} w={130} h={120} />
+            <figcaption>{rightName}</figcaption>
+          </figure>
         </div>
-        <BottomCTA>
-          <div className="a2-cta">
-            <Button full color="red" onClick={() => navigate(paths.send)}>
-              다른 친구에게 보내기
-            </Button>
-          </div>
-        </BottomCTA>
-      </Page>
+        <Pic src={giftImage(left, 'pair')} alt="완성된 선물 한 쌍" w={236} h={180} mt={25} className="is-pop a2-pair" />
+        <Txt as="h1" size={27} mt={11} tone="plum">
+          너네 둘은 운명이다!
+        </Txt>
+        <Txt size={14} mt={13} tone="plum">
+          서로의 산타가 되었습니다.
+        </Txt>
+        {member ? (
+          <Cta>
+            <Btn onClick={promote} busy={busy} enter>
+              정식 산타 임명장 받기
+            </Btn>
+          </Cta>
+        ) : (
+          join
+        )}
+      </Scene>
     )
-  }
-
-  const matchScore = 80 + (Array.from(ex.completedName ?? ex.fromGift.name).reduce((a, c) => a + c.charCodeAt(0), 0) % 21)
-  const toName = ex.toSanta?.codename ?? '산타 본부'
-  const toDesc = /^익명의 산타/.test(toName)
-    ? `북극 우체국이 이어준 ${toName}`
-    : toName === '북극 우체국'
-      ? '북극 우체국 보관 반쪽'
-      : toName
 
   return (
-    <Page bg="snow">
-      <DeptBar dept="hr" step="4/5" />
-      <div className="a2-body">
-        <Head eyebrow="선물 완성" mood={merged ? 'happy' : 'shock'} title={merged ? '두 반쪽이 하나가 되었습니다' : '두 반쪽을 합치는 중입니다'} />
-
-        {!merged ? <GiftMerge left={ex.fromGift} right={ex.toGift} onDone={onDone} /> : null}
-
-        {merged ? (
-          <>
-            <motion.div
-              className="a2-final"
-              initial={{ opacity: 0, scale: 0.6, y: 40 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              whileTap={{ scaleX: 1.04, scaleY: 0.94 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 12, mass: 0.9 }}
-            >
-              <Sparkles count={8} />
-              <span className="a2-idle a2-pair">
-                {ex.fromGift.type === ex.toGift.type ? (
-                  <PairGiftArt type={ex.fromGift.type} size={150} />
-                ) : (
-                  <>
-                    <HalfGiftArt type={ex.fromGift.type} size={96} side="left" />
-                    <HalfGiftArt type={ex.toGift.type} size={96} side="right" />
-                  </>
-                )}
-              </span>
-              <span className="a2-final-label">완성 선물</span>
-              <h2 className="a2-final-name">{ex.completedName}</h2>
-              <p className="a2-final-story">{ex.completedStory}</p>
-              <div className="a2-codenames">
-                <b>{ex.fromSanta.codename}</b>
-                <span>+</span>
-                <b>{toDesc}</b>
-              </div>
-              <div className="a2-match">
-                인사팀 산정 궁합 적합도 <b><CountUp to={matchScore} suffix="%" /></b>
-              </div>
-            </motion.div>
-
-            {ex.counterNotice ? (
-              <div className="a2-notice-gap">
-                <NoticeUnfold title="맞제보 통지서">
-                  <p className="a2-notice">{stripNoticeTitle(ex.counterNotice)}</p>
-                </NoticeUnfold>
-              </div>
-            ) : null}
-          </>
-        ) : null}
+    <Scene kind="gift" bg="cottage" mail={member}>
+      <Notice>KEEP GIFTING!</Notice>
+      <div className="a2-sum a2-sum--miss">
+        <figure className="from-left">
+          <Pic src={giftImage(left)} alt={giftName(left)} w={140} h={130} />
+        </figure>
+        <b>≠</b>
+        <figure className="from-right">
+          <Pic src={giftImage(right)} alt={giftName(right)} w={140} h={130} />
+        </figure>
       </div>
-
-      {merged ? (
-        <BottomCTA>
-          <div className="a2-cta">
-            <Button full color="red" onClick={() => navigate(paths.review)}>
-              그런데, 인사팀에서 연락이 왔습니다
-            </Button>
-            <Button full variant="ghost" color="green" onClick={() => navigate(paths.send)}>
-              또 다른 솔로 친구 제보
-            </Button>
-          </div>
-        </BottomCTA>
-      ) : null}
-    </Page>
+      <Txt as="h1" size={27} mt={35} tone="plum">
+        아직 반쪽이 부족해요
+      </Txt>
+      <Txt size={14} mt={5} tone="plum">
+        다른 친구에게도 선물을 보내보세요.
+      </Txt>
+      {member ? (
+        <Cta>
+          <Btn onClick={sendAgain} busy={busy} enter>
+            {busy ? '링크 만드는 중...' : '다른 친구에게 보내기'}
+          </Btn>
+          <Btn kind="line" onClick={() => navigate(paths.donate)}>
+            후원하기
+          </Btn>
+        </Cta>
+      ) : (
+        join
+      )}
+    </Scene>
   )
 }

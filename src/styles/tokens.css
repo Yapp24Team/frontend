@@ -6,6 +6,13 @@
   font-display: swap;
 }
 
+/* 퍼즐체 (카프리코, SIL OFL 1.1) */
+@font-face {
+  font-family: 'Puzzle Sans';
+  src: url('/fonts/PuzzleSans.woff2') format('woff2');
+  font-display: swap;
+}
+
 /* 피그마 BERIFO 토큰을 크리스마스용으로 매핑 */
 :root {
   --red-5: #600017;
@@ -47,6 +54,21 @@
   --gray-9: #353535;
   --gray-10: #1f1f1f;
 
+  /* 피그마 "솔로의 조건" 화면 색 */
+  --cream: #fff9ec;
+  --cream-2: #fff8e9;
+  --cream-3: #fffdf7;
+  --pink: #fee1e9;
+  --pink-line: #e6c2cd;
+  --line: #e9d4d0;
+  --ink: #351c2b;
+  --plum: #542c3b;
+  --muted: #85636b;
+  --accent: #e91b48;
+  --accent-2: #e91c50;
+  --wine: #a80f36;
+
+  --font-pixel: 'Puzzle Sans', 'Pretendard', sans-serif;
   --font-brand: 'DNFBitBitv2', 'Pretendard', sans-serif;
   --font-body: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
 

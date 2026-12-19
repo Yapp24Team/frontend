@@ -1,49 +1,17 @@
 import { useEffect, useState } from 'react'
-import { motion } from 'motion/react'
-import { Page, Button, BottomCTA, TextField, DeptBar, toast } from '../../components/ui'
-import { GiftIcon, Envelope } from '../../components/art'
-import { pendingCount } from '../../components/ui/DeptBar'
-import { api } from '../../lib/api'
+import { Btn, Cta, Pic, Scene, Txt, usePreload } from '../../components/scene'
 import { navigate } from '../../lib/router'
 import { paths } from '../../lib/routes'
 import { getSanta } from '../../lib/session'
-import { Pop, Bob, Sparkles, CountUp } from './fx'
-import { STEPS, clearProgress, resumeTarget } from '../act3/progress'
-import './Landing.css'
+import { clearProgress, resumeTarget } from '../act3/progress'
+import './act1.css'
 
-const ROWS: [string, string][] = [
-  ['근무일', '12월 24~25일 (산타 병가 기간)'],
-  ['근무지', '방구석(재택)'],
-  ['자격', '염장 면역 보유자'],
-  ['우대', '커플 사진에 무반응 가능자'],
-]
-
+/** UI-05 채용 공고. 이미 산타인 사람에게는 같은 공고에서 이어서 하기를 보여준다 */
 export default function Landing() {
-  const [nickname, setNickname] = useState(() => localStorage.getItem('nickname') ?? '')
-  const [count, setCount] = useState<number | null>(null)
-  const [wink, setWink] = useState(false)
-  const [, setTick] = useState(0)
+  const [, redraw] = useState(0)
   const santa = getSanta()
-  const target = santa ? resumeTarget() : null
-  const done = !!santa?.promoted
-  const [mail, setMail] = useState(0)
-  useEffect(() => {
-    if (!santa) return
-    let alive = true
-    api
-      .inbox(santa.id)
-      .then((box) => alive && setMail(pendingCount(box)))
-      .catch(() => {})
-    return () => {
-      alive = false
-    }
-  }, [santa?.id])
-  const restart = () => {
-    if (!window.confirm('이 기기에 저장된 진행 기록이 지워집니다. 처음부터 다시 지원할까요?')) return
-    clearProgress()
-    setNickname('')
-    setTick((n) => n + 1)
-  }
+  const target = resumeTarget()
+  usePreload('bg/interview.webp', 'char/santa-interviewer.webp', 'char/santa-interviewer-hand.webp', 'char/santa-interviewer-eyes.webp', 'char/santa-interviewer-mouth.webp')
 
   useEffect(() => {
     let seen = false
@@ -56,132 +24,47 @@ export default function Landing() {
     if (!seen && !getSanta()) navigate(paths.story, true)
   }, [])
 
-  useEffect(() => {
-    let alive = true
-    api
-      .tree()
-      .then((t) => alive && setCount(t.santaCount))
-      .catch(() => {})
-    const id = window.setInterval(() => {
-      setWink(true)
-      window.setTimeout(() => setWink(false), 700)
-    }, 3200)
-    return () => {
-      alive = false
-      window.clearInterval(id)
-    }
-  }, [])
-
-  const apply = () => {
-    const name = nickname.trim()
-    if (!name) {
-      toast('지원자 성함(닉네임)을 입력해 주십시오')
-      return
-    }
-    localStorage.setItem('nickname', name)
-    navigate(paths.interview)
+  const restart = () => {
+    if (!window.confirm('이 기기에 저장된 진행 기록이 지워집니다. 처음부터 다시 지원할까요?')) return
+    clearProgress()
+    redraw((n) => n + 1)
   }
 
   return (
-    <Page bg="snow">
-      <DeptBar dept="hr" />
-      <div className="landing">
-        <Pop i={0} from="zoom">
-          <div className="landing-hero">
-            <Sparkles />
-            <Bob amp={6}>
-              <img className={`landing-logo-img${wink ? ' is-wink' : ''}`} src="/figma/logo.png" alt="솔로의 조건" draggable={false} />
-            </Bob>
-          </div>
-        </Pop>
-
-        {santa && target ? (
-          <Pop i={1}>
-            <section className="landing-me">
-              {/* 메시지함은 여기 편지 한 통으로만 들어간다 */}
-              <button type="button" className="landing-mail" onClick={() => navigate(paths.inbox)} aria-label={`메시지함${mail ? `, 새 소식 ${mail}개` : ''}`}>
-                <Envelope size={56} open={mail > 0} />
-                <span className="landing-mail-label">메시지함</span>
-                {mail > 0 && <span className="landing-mail-badge">{mail}</span>}
-              </button>
-              <h1 className="landing-me-title">{santa.nickname} 산타</h1>
-              <p className="landing-me-name">{santa.codename}</p>
-              <p className="landing-me-sub">{done ? '정식 산타 발령 완료' : `진행 중: ${STEPS[target.step]}`}</p>
-              <ol className="landing-me-steps" aria-label="진행 단계">
-                {STEPS.map((label, i) => {
-                  const state = done || i < target.step ? 'done' : i === target.step ? 'now' : 'todo'
-                  return (
-                    <li key={label} className={`landing-me-step is-${state}`}>
-                      <i />
-                      <span>{label}</span>
-                    </li>
-                  )
-                })}
-              </ol>
-              <button type="button" className="landing-restart" onClick={restart}>
-                처음부터 다시
-              </button>
-            </section>
-          </Pop>
-        ) : (
-        <Pop i={1}>
-          <div className="landing-poster">
-            <p className="landing-tag">산타 인사팀 채용공고 제2026-1224호</p>
-            <h1 className="landing-title">
-              임시 산타
-              <br />
-              구함
-            </h1>
-            <p className="landing-sub">산타가 급성 염장 증후군으로 쓰러졌습니다.</p>
-
-            <dl className="landing-table">
-              {ROWS.map(([k, v], i) => (
-                <motion.div
-                  className="landing-row"
-                  key={k}
-                  initial={{ opacity: 0, x: -16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.5 + i * 0.08, type: 'spring', stiffness: 300, damping: 20 }}
-                >
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
-                </motion.div>
-              ))}
-            </dl>
-
-            <p className="landing-note">* 인력난으로 전원 합격</p>
-          </div>
-        </Pop>
-        )}
-
-        {count !== null && (
-          <Pop i={2}>
-            <div className="landing-count">
-              <GiftIcon size={28} half="full" />
-              <span>
-                현재 지원자 <strong><CountUp to={count} delay={0.6} suffix="명" /></strong> (경쟁률 없음)
-              </span>
-            </div>
-          </Pop>
-        )}
-
-      </div>
-      <BottomCTA>
+    <Scene mail={!!santa}>
+      <Txt size={19} mt={44} tone="accent">
+        NORTH POLE / HIRING
+      </Txt>
+      <Pic src="/pixel/logo.webp" alt="솔로의 조건" w={340} h={113} mt={13} />
+      <Pic src="/pixel/char/santa-clipboard.webp" alt="지원서를 든 산타" w={162} h={187} mt={33} className="is-float" />
+      <Txt as="h1" size={32} mt={33}>
+        임시 산타 구함
+      </Txt>
+      <Txt size={16} mt={12} tone="muted">
+        12월 24–25일 · 재택근무
+      </Txt>
+      <div className="a1-req">{'지원 자격: 솔로\n우대 조건: 염장 면역 보유자'}</div>
+      <Cta bottom={santa ? 10 : 19}>
         {santa && target ? (
           <>
-            <Button full color="red" onClick={() => navigate(target && !done ? target.path : paths.send)}>
-              {target && !done ? `이어서 하기 · ${STEPS[target.step]}` : '솔로 친구에게 반쪽 보내기'}
-            </Button>
+            <Btn onClick={() => navigate(target)} enter>
+              이어서 하기
+            </Btn>
+            <Btn kind="text" onClick={restart}>
+              처음부터 다시
+            </Btn>
           </>
         ) : (
           <>
-            <TextField label="지원자 성함 (닉네임)" value={nickname} onChange={setNickname} onEnter={apply} maxLength={10} placeholder="예: 이불산타" />
-            <Button full color="red" onClick={apply}>
-              지원하기
-            </Button>
+            <Btn onClick={() => navigate(paths.interview)} enter>
+              산타 지원하기
+            </Btn>
+            <Txt size={13} tone="muted">
+              인력난으로 전원 합격 예정
+            </Txt>
           </>
         )}
-      </BottomCTA>
-    </Page>
+      </Cta>
+    </Scene>
   )
 }

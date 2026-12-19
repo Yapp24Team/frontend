@@ -1,188 +1,126 @@
-import { useEffect, useRef, useState } from 'react'
-import { motion } from 'motion/react'
-import { Page, Button, BottomCTA, DeptBar, toast } from '../../components/ui'
-import { Stamp, confettiBurst } from '../../components/motion'
-import { SantaMascot } from '../../components/art'
+import { useEffect, type CSSProperties } from 'react'
+import { confettiBurst } from '../../components/motion/confetti'
+import { Btn, Cta, Gif, Pic, Scene, Txt, usePreload } from '../../components/scene'
 import { navigate } from '../../lib/router'
 import { paths } from '../../lib/routes'
 import { getPendingToken, getSanta } from '../../lib/session'
-import { toPng } from 'html-to-image'
-import { Pop, Bob, Sparkles, CountUp } from './fx'
-import './Result.css'
+import type { Santa } from '../../lib/types'
+import { useProgress } from '../act3/progress'
+import './act1.css'
 
-export default function Result() {
+/** 산타가 아니면 채용 공고로 보낸다 */
+function useHired(path: string): Santa | null {
   const santa = getSanta()
-  const report = santa?.report
-
+  const ok = !!santa
+  useProgress(ok ? path : null)
   useEffect(() => {
-    if (!santa) {
-      navigate(paths.recruit, true)
-      return
-    }
-    if (!report) {
-      navigate(paths.recruit, true)
-      return
-    }
-    const t = setTimeout(() => confettiBurst(), 2500)
-    return () => clearTimeout(t)
-  }, [santa, report])
+    if (!ok) navigate(paths.recruit, true)
+  }, [ok])
+  return santa
+}
 
-  const token = getPendingToken()
-  const nextPath = token ? paths.open(token) : paths.send
-  const go = () => navigate(nextPath)
+const grade = (n: number) => (n >= 85 ? '면역력 우수' : n >= 70 ? '면역력 양호' : '면역력 보통')
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Enter' || e.isComposing || e.repeat) return
-      if ((e.target as HTMLElement | null)?.tagName === 'BUTTON') return
-      e.preventDefault()
-      navigate(nextPath)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [nextPath])
-
-  const cardRef = useRef<HTMLElement>(null)
-  const [saving, setSaving] = useState(false)
-
-  if (!santa || !report) return null
-
-  const save = async () => {
-    const node = cardRef.current
-    if (!node || saving) return
-    setSaving(true)
-    try {
-      await document.fonts.ready
-      const bg = getComputedStyle(document.documentElement).getPropertyValue('--gold-105').trim() || undefined
-      const url = await toPng(node, { pixelRatio: 2, backgroundColor: bg, cacheBust: true })
-      const blob = await (await fetch(url)).blob()
-      const file = new File([blob], 'santa-pass.png', { type: 'image/png' })
-      if (navigator.canShare?.({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], title: '임시 산타 합격 통지서' })
-        } catch (e) {
-          if (e instanceof DOMException && e.name === 'AbortError') return
-          throw e
-        }
-      } else {
-        const a = document.createElement('a')
-        a.href = url
-        a.download = 'santa-pass.png'
-        document.body.appendChild(a)
-        a.click()
-        a.remove()
-        toast('합격 통지서를 저장했습니다')
-      }
-    } catch {
-      toast('저장에 실패했습니다. 잠시 후 다시 시도해 주십시오')
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const no = String(santa.id).padStart(4, '0')
-
+/** UI-12 면접 결과 */
+export function Report() {
+  const santa = useHired(paths.result)
+  usePreload('card/id-card.webp', 'char/santa-gift.webp')
+  if (!santa) return null
+  const immunity = santa.report?.immunity ?? santa.fitness
+  const metrics = santa.report?.metrics.slice(0, 3) ?? []
   return (
-    <Page bg="snow">
-      <DeptBar dept="hr" step="2/5" />
-      <div className="rs">
-        <motion.article
-          className="rs-paper"
-          ref={cardRef}
-          initial={{ opacity: 0, y: 60, scaleY: 0.8, scaleX: 1.05 }}
-          animate={{ opacity: 1, y: 0, scaleY: 1, scaleX: 1 }}
-          transition={{ type: 'spring', stiffness: 220, damping: 13 }}
-        >
-          <Sparkles />
-          <img className="rs-deco rs-deco--clip" src="/figma/prop-clipboard.png" alt="클립보드" draggable={false} />
-          <img className="rs-deco rs-deco--thermo" src="/figma/prop-thermometer.png" alt="체온계" draggable={false} />
-          <header className="rs-head">
-            <p className="rs-org">산타 인사팀 · 북극의원 합동 발급</p>
-            <p className="rs-no">제2026-1224-{no}호</p>
-          </header>
-          <h1 className="rs-title">임시 산타 합격 통지서</h1>
+    <Scene>
+      <Txt size={19} mt={44} tone="accent">
+        SANTA REPORT
+      </Txt>
+      <Txt as="h1" size={26} mt={23}>
+        염장 면역 검사 결과
+      </Txt>
+      <Gif name="santa-stamp" alt="합격 도장을 찍는 산타" size={150} mt={53} />
+      <Txt size={72} mt={13} tone="accent" className="is-pop">
+        {immunity}%
+      </Txt>
+      <Txt size={16} mt={-5} tone="muted">
+        {grade(immunity)}
+        {santa.report?.typeName ? ` · ${santa.report.typeName}` : ''}
+      </Txt>
+      <ul className="a1-metrics">
+        {metrics.map((m) => (
+          <li key={m.name} aria-label={`${m.name} ${m.score}점`}>
+            {m.name}
+            <i style={{ '--p': Math.max(0, Math.min(100, m.score)) } as CSSProperties} />
+          </li>
+        ))}
+      </ul>
+      <Cta>
+        <Btn onClick={() => navigate(paths.hired)} enter>
+          합격 결과 확인
+        </Btn>
+      </Cta>
+    </Scene>
+  )
+}
 
-          <Pop i={2}>
-            <div className="rs-code">
-              <span className="rs-code-label">코드네임</span>
-              <span className="rs-code-name">{santa.codename}</span>
-              <span className="rs-badge">{report.typeName}</span>
-            </div>
-          </Pop>
-
-          <Pop i={2} from="zoom">
-            <div className="rs-total">
-              <Bob amp={4}>
-                <SantaMascot size={64} mood="happy" />
-              </Bob>
-              <div className="rs-total-box">
-                <span className="rs-total-label">종합 염장 면역 수치</span>
-                <strong className="rs-total-num">
-                  <CountUp to={report.immunity} delay={0.5} dur={1.3} suffix="%" />
-                </strong>
-              </div>
-            </div>
-          </Pop>
-
-          <section className="rs-metrics">
-            {report.metrics.slice(0, 4).map((m, i) => (
-              <Pop key={m.name} i={3 + i}>
-                <div className="rs-metric">
-                  <div className="rs-metric-top">
-                    <span className="rs-metric-name">{m.name}</span>
-                    <span className="rs-metric-score">
-                      <CountUp to={m.score} delay={0.9 + i * 0.35} dur={0.8} />
-                    </span>
-                  </div>
-                  <div className="rs-track">
-                    <motion.div
-                      className="rs-fill"
-                      initial={{ scaleX: 0 }}
-                      animate={{ scaleX: Math.max(0, Math.min(100, m.score)) / 100 }}
-                      transition={{ delay: 0.9 + i * 0.35, type: 'spring', stiffness: 90, damping: 14 }}
-                    />
-                  </div>
-                </div>
-              </Pop>
-            ))}
-          </section>
-
-          <Pop i={8}>
-            <div className="rs-doc">
-              <p className="rs-doc-rx">
-                <strong>처방</strong> {report.prescription.replace(/^처방\s*:\s*/, "")}
-              </p>
-            </div>
-          </Pop>
-
-          <Pop i={9}>
-            <div className="rs-hr">
-              <p className="rs-hr-lead">위 사람을 임시 산타로 임명함.</p>
-              <p className="rs-hr-all">인력난으로 전원 합격</p>
-            </div>
-          </Pop>
-
-          <footer className="rs-foot">
-            <p>2026년 12월 24일</p>
-            <div className="rs-stamps">
-              <div className="rs-stamp rs-stamp--l">
-                <Stamp text="북극의원" color="green" delay={2.4} />
-              </div>
-              <div className="rs-stamp rs-stamp--r">
-                <Stamp text="산타 인사팀" color="red" delay={2.9} />
-              </div>
-            </div>
-          </footer>
-        </motion.article>
+/** UI-13 임시 산타 임명 */
+export function Hired() {
+  const santa = useHired(paths.hired)
+  const ok = !!santa
+  useEffect(() => {
+    if (!ok) return
+    const t = window.setTimeout(confettiBurst, 350)
+    return () => window.clearTimeout(t)
+  }, [ok])
+  if (!santa) return null
+  return (
+    <Scene>
+      <Txt size={19} mt={44} tone="accent">
+        YOU'RE HIRED!
+      </Txt>
+      <Txt as="h1" size={30} mt={22}>
+        임시 산타 채용
+      </Txt>
+      <div className="card a1-id is-pop" style={{ '--w': 331, '--mt': 80 } as CSSProperties}>
+        <img src="/pixel/card/id-card.webp" alt="임시 산타 사원증" draggable={false} />
+        <div>
+          <b>{santa.nickname}</b>
+          <small>{'TEMP SANTA\n2026.12.24'}</small>
+        </div>
       </div>
-      <BottomCTA>
-        <Button full variant="outline" color="green" loading={saving} onClick={save}>
-          합격 통지서 저장
-        </Button>
-        <Button full color="red" onClick={go}>
-          {token ? '선물상자 열러 가기' : '반쪽 보내러 가기'}
-        </Button>
-      </BottomCTA>
-    </Page>
+      <Txt size={16} mt={72} tone="muted">
+        축하합니다! 첫 업무를 시작합니다.
+      </Txt>
+      <Cta>
+        <Btn onClick={() => navigate(paths.mission)} enter>
+          첫 업무 확인
+        </Btn>
+      </Cta>
+    </Scene>
+  )
+}
+
+/** UI-14 첫 업무 미션. 친구 링크로 온 사람은 뽑은 뒤 바로 그 반쪽과 맞춰 본다 */
+export function Mission() {
+  const santa = useHired(paths.mission)
+  usePreload('bg/giftroom.webp', 'prop/gift.webp', 'bg/cottage.webp')
+  if (!santa) return null
+  const token = getPendingToken()
+  return (
+    <Scene>
+      <Txt size={19} mt={44} tone="accent">
+        YOUR FIRST MISSION
+      </Txt>
+      <Pic src="/pixel/char/santa-gift.webp" alt="반쪽 선물을 든 산타" w={186} h={186} mt={80} className="is-float" />
+      <Txt as="h1" size={28} mt={60}>
+        {'선물의 나머지 반쪽을\n완성하시오.'}
+      </Txt>
+      <Txt size={17} mt={39} tone="muted">
+        {'예산 부족으로 선물이 반쪽입니다.\n다른 솔로에게 링크를 보내고\n같은 선물을 뽑으면 완성됩니다.'}
+      </Txt>
+      <Cta>
+        <Btn onClick={() => navigate(token ? paths.open(token) : paths.draw)} enter>
+          선물 뽑으러 가기
+        </Btn>
+      </Cta>
+    </Scene>
   )
 }

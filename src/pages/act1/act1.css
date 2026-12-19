@@ -1,0 +1,118 @@
+/* UI-05 채용 공고 */
+.a1-req {
+  display: grid;
+  place-items: center;
+  width: calc(302 * var(--v));
+  height: calc(100 * var(--v));
+  margin-top: calc(33 * var(--v));
+  border: 1.5px solid var(--line);
+  border-radius: calc(10 * var(--v));
+  background: var(--cream-3);
+  font-size: calc(17 * var(--t));
+  line-height: 1.3;
+  white-space: pre-line;
+}
+
+/* UI-06~10 면접. 무대는 아래 종이 윗선에 맞춰 쌓는다 */
+.iv { padding: 0; }
+.iv-stage { position: relative; flex: none; width: 100%; height: calc(397 * var(--v)); }
+.iv-office { position: absolute; left: 0; bottom: calc(-188 * var(--u)); width: 100%; height: calc(585 * var(--u)); max-width: none; object-fit: cover; }
+.iv-santa { position: absolute; left: calc(50% - 124 * var(--v)); bottom: calc(50.6 * var(--u)); width: calc(247 * var(--v)); aspect-ratio: 1138 / 1172; transform-origin: 50% 100%; animation: iv-breathe 3.2s ease-in-out infinite; }
+.iv-santa img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.iv-eyes { animation: iv-eyes 6s step-end infinite; }
+.iv-mouth { transform-origin: 46.4% 52.4%; animation: iv-talk 0.32s step-end 6; }
+.iv-hand { transform-origin: 23% 80%; animation: iv-write 4.4s steps(2, end) infinite; }
+@keyframes iv-breathe { 50% { transform: scale(0.994, 1.022); } }
+/* 눈동자만 숨기면 눈꺼풀 선이 남아 감은 눈이 된다. 중간에는 지원서 쪽을 본다 */
+@keyframes iv-eyes {
+  0%, 24%, 30%, 78%, 84% { opacity: 1; transform: none; }
+  22%, 28%, 76% { opacity: 0; }
+  42% { opacity: 1; transform: translate(1.3%, 0.3%); }
+  70% { opacity: 1; transform: none; }
+}
+@keyframes iv-talk { 0%, 100% { transform: none; } 50% { transform: scale(0.72, 2.3); } }
+/* 사각사각 적다가 잠깐 멈춘다 */
+@keyframes iv-write {
+  0%, 60%, 100% { transform: none; }
+  6%, 22%, 38%, 54% { transform: translate(1.1%, 0.9%) rotate(3deg); }
+  14%, 30%, 46% { transform: translate(-0.5%, 1.3%) rotate(-3deg); }
+  72%, 90% { transform: translateY(-1.2%) rotate(-5deg); }
+}
+.iv--name .iv-stage { height: calc(410 * var(--v)); }
+.iv--name .iv-office { bottom: calc(-135.5 * var(--u)); }
+.iv--name .iv-santa { bottom: calc(101 * var(--u)); }
+
+.iv-sheet { position: relative; display: flex; flex: 1; flex-direction: column; width: 100%; padding: calc(38 * var(--v)) calc(24 * var(--v)) 0; border-radius: calc(14 * var(--v)) calc(14 * var(--v)) 0 0; background: var(--cream); }
+.iv-name {
+  width: 100%;
+  height: calc(58 * var(--t));
+  margin-top: calc(45 * var(--v));
+  padding: 0 calc(16 * var(--v));
+  border: 1.5px solid var(--line);
+  border-radius: calc(8 * var(--v));
+  background: var(--cream-3);
+  font-family: inherit;
+  font-size: 16px; /* 이보다 작으면 iOS 가 입력할 때 화면을 확대한다 */
+}
+.iv-name::placeholder, .iv-name:focus, 
+.iv-head { position: absolute; z-index: 2; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; height: calc(59 * var(--v)); padding: 0 52px; background: #4c2827; color: var(--gold-60); font-size: calc(20 * var(--t)); }
+.iv-head b { color: var(--cream); font-weight: 400; }
+.iv .sc-corner { align-items: center; height: calc(59 * var(--v)); top: 0; }
+.iv--name .sc-corner { height: auto; top: calc(4px + env(safe-area-inset-top)); }
+
+.iv-panel {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: calc(100% - 24 * var(--v));
+  margin-bottom: calc(12 * var(--v));
+  padding: calc(39 * var(--v)) calc(13 * var(--v)) calc(13 * var(--v));
+  border: 3px solid var(--wine);
+  border-radius: 6px;
+  background: var(--cream);
+  text-align: left;
+}
+.iv-tab { position: absolute; top: -3px; left: calc(12 * var(--v)); width: calc(130 * var(--v)); padding: calc(4 * var(--v)) 0 calc(6 * var(--v)); border-radius: 3px; background: var(--wine); color: var(--white); font-size: calc(14 * var(--t)); line-height: 1.3; text-align: center; }
+.iv-q { min-height: calc(115 * var(--v)); padding-bottom: calc(10 * var(--v)); font-size: calc(21 * var(--t)); font-weight: 400; line-height: 1.3; white-space: pre-line; animation: in-fade 0.25s ease-out; }
+/* 낮은 화면은 글자와 버튼이 덜 줄어드는 만큼 질문 아래 여백을 줄인다 */
+@media (max-height: 720px) { .iv-q { min-height: calc(96 * var(--v)); } }
+.iv-options { display: flex; flex-direction: column; gap: calc(7 * var(--v)); }
+.iv-options button {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--v));
+  min-height: max(38px, calc(43 * var(--v)));
+  padding: 0 calc(15 * var(--v));
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  background: var(--cream-3);
+  font-size: calc(15 * var(--t));
+  text-align: left;
+  touch-action: manipulation;
+}
+.iv-options--3 button { min-height: max(40px, calc(49 * var(--v))); }
+.iv-options button[aria-checked='true'] { border-color: var(--accent); background: var(--pink); }
+.iv-options i { flex: none; width: calc(18 * var(--v)); height: calc(18 * var(--v)); border: 2px solid var(--ink); border-radius: 50%; }
+.iv-options [aria-checked='true'] i { background: var(--ink); }
+.iv-panel .sc-btn { min-height: max(44px, calc(52 * var(--v))); margin-top: auto; border-radius: 6px; font-size: calc(17 * var(--t)); }
+
+/* UI-11 심사 */
+.a1-load { width: calc(282 * var(--v)); height: calc(10 * var(--v)); margin-top: calc(34 * var(--v)); border-radius: 5px; background: var(--pink-line); overflow: hidden; }
+.a1-load i { display: block; height: 100%; border-radius: 5px; background: var(--accent); transform-origin: 0 50%; animation: a1-load 12s cubic-bezier(0.1, 0.7, 0.3, 1) both; }
+@keyframes a1-load { from { transform: scaleX(0.04); } to { transform: scaleX(0.96); } }
+
+/* UI-12 결과 */
+.a1-metrics { display: grid; gap: calc(25 * var(--v)); width: calc(302 * var(--v)); margin: calc(38 * var(--v)) 0 0; padding: 0; list-style: none; text-align: left; font-size: calc(14 * var(--t)); line-height: 1.3; }
+.a1-metrics i { display: block; height: calc(8 * var(--v)); margin-top: calc(6 * var(--v)); border-radius: 4px; background: var(--line); overflow: hidden; }
+.a1-metrics i::before { content: ''; display: block; height: 100%; width: calc(var(--p) * 1%); border-radius: 4px; background: var(--accent); transform-origin: 0 50%; animation: a1-grow 0.9s 0.3s ease-out both; }
+@keyframes a1-grow { from { transform: scaleX(0); } }
+
+/* UI-13 사원증, UI-22 임명장: 그림 위에 글자를 얹는다 */
+.card { position: relative; flex: none; width: calc(var(--w) * var(--v)); margin-top: calc(var(--mt) * var(--v)); }
+.card img { width: 100%; }
+.card > div { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.card b { font-weight: 400; overflow-wrap: anywhere; }
+.a1-id > div { left: calc(172 * var(--v)); top: calc(125 * var(--v)); width: calc(137 * var(--v)); height: calc(108 * var(--v)); background: var(--cream); gap: calc(6 * var(--v)); }
+.a1-id b { font-size: calc(20 * var(--v)); line-height: 1.2; }
+.a1-id small { color: var(--wine); font-size: calc(13 * var(--v)); line-height: calc(20 * var(--v)); white-space: pre; }

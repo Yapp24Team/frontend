@@ -4,13 +4,14 @@ import { navigate } from '../../lib/router'
 import { paths } from '../../lib/routes'
 import { getSanta } from '../../lib/session'
 import { giftImage, type Inbox as InboxData, type TrackStatus } from '../../lib/types'
-import { BottomCTA, Button, Page } from '../../components/ui'
-import { DeptBar, markSeen, readSeen } from '../../components/ui/DeptBar'
-import { Head, Pop, Wait, errMsg } from '../act2/shared'
+import { Btn, Cta, Message, Notice, Scene, errMsg } from '../../components/scene'
+import { localSent } from '../../lib/links'
+import { markSeen, readSeen } from '../../lib/mail'
+import { resumeTarget } from '../act3/progress'
 import './inbox.css'
 
 const STATUS: Record<TrackStatus, string> = {
-  SENT: '발송됨',
+  SENT: '답 기다리는 중',
   OPENED: '열람함',
   APPLIED: '지원함',
   REPLIED: '답례 도착',
@@ -40,7 +41,10 @@ export default function Inbox() {
     const load = () =>
       api
         .inbox(santa.id)
-        .then((b) => alive && setBox(b))
+        .then(async (b) => {
+          const mine = await localSent(b.sent.map((x) => x.token))
+          if (alive) setBox({ ...b, sent: [...mine, ...b.sent] })
+        })
         .catch((e) => alive && setError(errMsg(e)))
     load()
     const id = window.setInterval(load, 5000)
@@ -52,14 +56,12 @@ export default function Inbox() {
 
   if (!santa) return null
 
-  if (!box) {
-    return (
-      <Page bg="snow">
-        <DeptBar />
-        {error ? <p className="ib-error">{error}</p> : <Wait message="메시지함을 여는 중입니다" />}
-      </Page>
+  if (!box)
+    return error ? (
+      <Message title="메시지함을 열지 못했어요" sub={error} action="돌아가기" onAction={() => navigate(paths.recruit)} />
+    ) : (
+      <Message wait title="메시지함을 여는 중" />
     )
-  }
 
   const all = [...box.received, ...box.sent]
   const done = all.filter((x) => x.matched === true).length
@@ -73,27 +75,20 @@ export default function Inbox() {
   }
 
   return (
-    <Page bg="snow">
-      <DeptBar />
+    <Scene kind="gift" bg="snowpath" className="ib-page">
+      <Notice>{santa.nickname}님의 메시지함</Notice>
       <div className="ib">
-        <Head eyebrow="메시지함" mood="happy" title={`${santa.codename}님의 메시지함`} />
 
         <p className="ib-summary">짝 완성 {done} · 진행 중 {going}</p>
 
         {box.received.length === 0 && box.sent.length === 0 && (
-          <Pop i={1}>
             <section className="ib-sec ib-emptybox">
-              <img className="ib-gift" src="/figma/prop-giftbox.png" alt="" />
+              <img className="ib-gift" src="/pixel/prop/gift.webp" alt="" />
               <p className="ib-empty">아직 조용해요. 짝을 찾을 첫 반쪽을 보내볼까요?</p>
-              <Button full color="red" onClick={() => navigate(paths.send)}>
-                솔로 친구에게 반쪽 보내기
-              </Button>
             </section>
-          </Pop>
         )}
 
         {box.received.length > 0 && (
-          <Pop i={1}>
             <section className="ib-sec">
               <h2 className="ib-h">받은 반쪽</h2>
               {box.received.map((r) => {
@@ -117,7 +112,7 @@ export default function Inbox() {
                       )}
                     </button>
                     {r.matched === false && (
-                      <button type="button" className="ib-retry" onClick={() => navigate(paths.send)}>
+                      <button type="button" className="ib-retry" onClick={() => navigate(paths.draw)}>
                         다른 친구와 합쳐보기
                       </button>
                     )}
@@ -125,13 +120,11 @@ export default function Inbox() {
                 )
               })}
             </section>
-          </Pop>
         )}
 
         {box.sent.length > 0 && (
-          <Pop i={2}>
             <section className="ib-sec">
-              <h2 className="ib-h">보낸 제보</h2>
+              <h2 className="ib-h">보낸 반쪽</h2>
               {box.sent.map((s) => {
                 const step = ORDER.indexOf(s.status)
                 const isNew = s.status === 'REPLIED' && !seen.has(s.token)
@@ -155,7 +148,7 @@ export default function Inbox() {
                       <MatchTag m={s.matched} completed={s.status === 'REPLIED'} />
                     </button>
                     {s.matched === false && (
-                      <button type="button" className="ib-retry" onClick={() => navigate(paths.send)}>
+                      <button type="button" className="ib-retry" onClick={() => navigate(paths.draw)}>
                         다른 친구와 합쳐보기
                       </button>
                     )}
@@ -163,24 +156,22 @@ export default function Inbox() {
                 )
               })}
             </section>
-          </Pop>
         )}
 
-        <Pop i={3}>
           <section className="ib-docs">
             <span className="ib-docs-h">내 서류</span>
-            <button type="button" onClick={() => navigate(paths.result)}>합격 통지서</button>
+            <button type="button" onClick={() => navigate(paths.result)}>면접 결과</button>
             {santa.promoted && (
-              <button type="button" onClick={() => navigate(paths.promotion)}>발령 공문</button>
+              <button type="button" onClick={() => navigate(paths.promotion)}>정식 산타 임명장</button>
             )}
           </section>
-        </Pop>
       </div>
-      <BottomCTA>
-        <Button full color="red" onClick={() => navigate(paths.send)}>
-          솔로 친구에게 반쪽 보내기
-        </Button>
-      </BottomCTA>
-    </Page>
+      <Cta>
+        <Btn onClick={() => navigate(paths.draw)}>친구에게 선물 보내기</Btn>
+        <Btn kind="line" onClick={() => navigate(resumeTarget() ?? paths.recruit)}>
+          이어서 하기
+        </Btn>
+      </Cta>
+    </Scene>
   )
 }

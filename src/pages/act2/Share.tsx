@@ -1,159 +1,88 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Btn, Cta, Message, Notice, Pic, Scene, Txt, toast, usePreload } from '../../components/scene'
 import { api } from '../../lib/api'
+import { withObject } from '../../lib/links'
 import { navigate, shareUrl } from '../../lib/router'
 import { paths } from '../../lib/routes'
-import { getGift, getSanta, setLastToken } from '../../lib/session'
-import type { Exchange, TrackedExchange } from '../../lib/types'
-import { BottomCTA, Button, DeptBar, Page, toast } from '../../components/ui'
-import { NoticeUnfold } from '../../components/motion'
+import { getSanta, setLastToken } from '../../lib/session'
+import { shareOrCopy } from '../../lib/share'
+import { giftImage, giftName, type Exchange } from '../../lib/types'
 import { useProgress } from '../act3/progress'
-import { EmptyState, Head, Pop, Wait, stripNoticeTitle } from './shared'
-import { Tracker } from './send/Tracker'
-import './send/send.css'
+import './act2.css'
 
+/** UI-18 친구에게 공유. 친구가 뽑을 때까지 5초마다 확인하고, 끝나면 결과 화면으로 넘어간다 */
 export default function Share({ token }: { token: string }) {
   const santa = getSanta()
-  useProgress(santa ? paths.sent(token) : null)
+  const id = santa?.id
   const [ex, setEx] = useState<Exchange | null>(null)
-  const [noticeOpen, setNoticeOpen] = useState(false)
-  const [track, setTrack] = useState<TrackedExchange | null>(null)
   const [failed, setFailed] = useState(false)
   const [tries, setTries] = useState(0)
-  const alive = useRef(true)
-  const goneRef = useRef(false)
+  useProgress(id ? paths.sent(token) : null)
+  usePreload('bg/market.webp', 'bg/cottage.webp')
 
   useEffect(() => {
-    alive.current = true
-    goneRef.current = false
-    const finish = (name: string) => {
-      if (goneRef.current) return
-      goneRef.current = true
-      setLastToken(token)
-      toast(`${name} 님의 반쪽이 도착했습니다`)
-      navigate(paths.merged(token), true)
-    }
+    let alive = true
     const load = async () => {
       try {
         const e = await api.getExchange(token)
-        if (!alive.current) return
+        if (!alive) return
+        if (e.fromSanta.id !== id) return navigate(paths.shareLink(token), true)
         setEx(e)
-        setFailed(false)
-        if (e.completed) return finish(e.friendName ?? '친구')
-        if (santa) {
-          const list = await api.sentExchanges(santa.id).catch(() => null)
-          if (!alive.current || !list) return
-          const mine = list.find((t) => t.token === token) ?? null
-          setTrack(mine)
-          if (mine?.status === 'REPLIED') finish(mine.friendName ?? e.friendName ?? '친구')
-        }
+        if (!e.completed) return
+        alive = false
+        setLastToken(token)
+        toast('친구의 반쪽이 도착했어요!')
+        navigate(paths.merged(token), true)
       } catch {
-        if (alive.current) setFailed(true)
+        if (alive) setFailed(true)
       }
     }
-    load()
-    const id = window.setInterval(load, 5000)
+    void load()
+    const t = window.setInterval(() => alive && void load(), 5000)
     return () => {
-      alive.current = false
-      window.clearInterval(id)
+      alive = false
+      window.clearInterval(t)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, tries])
+  }, [token, id, tries])
 
-  const friend = ex?.friendName ?? '친구'
-  const link = shareUrl(token, ex?.fromGift.type ?? getGift()?.type)
-  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
-
-  const copy = async () => {
-    try {
-      // 붙여넣기 했을 때 링크만 들어가야 한다. 안내 문구는 공유하기에서만 함께 보낸다
-      await navigator.clipboard.writeText(link)
-      toast('링크를 복사했습니다. 친구에게 보내 주십시오.')
-    } catch {
-      toast('복사에 실패했습니다. 직접 선택해 복사해 주십시오.')
-    }
-  }
-
-  const share = async () => {
-    try {
-      await navigator.share({ title: '솔로의 조건', text: `[산타 인사팀] ${friend}님, 솔로로 제보되셨습니다`, url: link })
-    } catch {
-      // 사용자가 공유 창을 닫은 경우
-    }
-  }
-
-  if (!ex && failed) {
-    return (
-      <Page bg="snow">
-        <DeptBar dept="hr" step="3/5" />
-        <EmptyState
-          title="통지서가 배송 중 분실되었습니다"
-          sub="산타 인사팀이 썰매 뒤편을 수색했으나 발견하지 못했습니다. 다시 한 번 찾아보겠습니다."
-          action="다시 찾아보기"
-          onAction={() => setTries((n) => n + 1)}
-        />
-      </Page>
+  if (!ex || !santa)
+    return failed ? (
+      <Message
+        title="선물을 불러오지 못했어요"
+        sub="잠시 후 다시 시도해 주세요."
+        action="다시 시도"
+        onAction={() => {
+          setFailed(false)
+          setTries((n) => n + 1)
+        }}
+      />
+    ) : (
+      <Message wait title="선물을 포장하는 중" />
     )
-  }
 
-  if (!ex) {
-    return (
-      <Page bg="snow">
-        <DeptBar dept="hr" step="3/5" />
-        <Wait message="통지서를 불러오는 중입니다" />
-      </Page>
-    )
-  }
-
+  const type = ex.fromGift.type
+  const line = `내 ${withObject(giftName(type))} 완성해줘!`
   return (
-    <Page bg="snow">
-      <DeptBar dept="hr" step="3/5" />
-      <div className="a2-body">
-        <Head
-          eyebrow="STEP 3. 제보 완료"
-          mood="happy"
-          title="통지서가 준비되었습니다"
-        />
-
-        <div className="a2-notice-gap">
-          <NoticeUnfold title="솔로 제보 통지서">
-            <p className={`a2-notice${noticeOpen ? '' : ' a2-notice--clamp'}`}>
-              {ex.notice ? stripNoticeTitle(ex.notice) : '통지서를 작성하지 못했습니다.'}
-            </p>
-            <button type="button" className="a2-more" onClick={() => setNoticeOpen((v) => !v)}>
-              {noticeOpen ? '접기 ▴' : '통지서 전체 보기 ▾'}
-            </button>
-          </NoticeUnfold>
-        </div>
-
-        <Pop i={4}>
-          <div className="a2-stack">
-            <p className="a2-link-label">{friend}님께 이 링크를 보내 주십시오</p>
-            <div className="a2-link">{link}</div>
-            <Button full color="red" onClick={copy}>
-              링크 복사
-            </Button>
-            {canShare ? (
-              <Button full variant="outline" color="red" onClick={share}>
-                공유하기
-              </Button>
-            ) : null}
-          </div>
-        </Pop>
-
-        <Pop i={5}>
-          <Tracker item={track} friend={friend} />
-        </Pop>
-        <Pop i={6}>
-          <p className="sd-next-note">
-            친구가 답례하면 메시지함에서 합체 결과를 볼 수 있습니다. 기다리는 동안 다음 단계로 이동해 주십시오.
-          </p>
-        </Pop>
-      </div>
-      <BottomCTA>
-        <Button full color="red" onClick={() => navigate(paths.review)}>
-          다음
-        </Button>
-      </BottomCTA>
-    </Page>
+    <Scene kind="gift" bg="snowpath" mail>
+      <Notice>친구에게 선물 보내기</Notice>
+      <section className="a2-card">
+        <Pic src="/pixel/logo.webp" alt="솔로의 조건" w={226} h={75} />
+        <Pic src={giftImage(type)} alt={giftName(type)} w={180} h={157} mt={25} />
+        <Txt as="h1" size={19} mt={23} tone="plum">
+          {line}
+        </Txt>
+        <Txt size={13} mt={9} tone="accent">
+          FROM. {santa.nickname}
+        </Txt>
+      </section>
+      <Cta>
+        <Btn onClick={() => void shareOrCopy(`${santa.nickname}님이 반쪽 선물을 보냈어요. ${line}`, shareUrl(token, type))} enter>
+          링크 공유하기
+        </Btn>
+        <Btn kind="line" onClick={() => navigate(paths.donate)}>
+          후원하기
+        </Btn>
+      </Cta>
+    </Scene>
   )
 }

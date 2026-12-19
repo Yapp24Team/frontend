@@ -1,33 +1,36 @@
-// 서비스 흐름 순서대로 적은 전체 경로. 화면 이동은 문자열 대신 이 표를 쓴다.
+// 서비스 흐름 순서대로 적은 전체 경로. 화면 이동은 문자열 대신 이 표를 쓴다. (UI-00 은 피그마 화면 번호)
 //
 //   [친구가 받은 링크] shareLink ┐
-//                               ├→ story → recruit → interview → result → send → sent → review → donate → promotion
-//   [직접 들어온 사람] ─────────┘                                    └ 받은 링크가 있으면 open → review
+//                               ├→ story → recruit → interview → result → hired → mission → draw → sent → merged
+//   [직접 들어온 사람] ─────────┘                     (받은 링크가 있으면 draw 대신 open → merged) ┘
 //
-//   sent 에서 친구가 답례하면 merged 로 넘어가고, merged 다음도 review 다.
-//   이미 산타인 사람이 story 로 오면 recruit 의 내 진행 현황으로 보낸다.
+//   merged 에서 짝이 맞으면 promotion → donate → thanks → ending, 다르면 sent 로 다시 가거나 donate 로 간다.
+//   이미 산타인 사람이 story 로 오면 recruit 의 이어서 하기로 보낸다.
 export const paths = {
-  // 0. 친구가 받은 링크 (선물상자 도착)
+  // 친구가 받은 링크 (UI-19)
   shareLink: (token: string) => `/share/${token}`,
-  open: (token: string) => `/share/${token}/open`, // 합격한 뒤 선물상자를 열어 반쪽을 맞춰 본다
-  // 1. 스토리 (메인)
+  open: (token: string) => `/share/${token}/open`, // 합격한 친구가 자기 반쪽을 뽑아 맞춰 본다 (UI-15, 16)
+  // 스토리, 채용 공고 (UI-01~05)
   story: '/',
-  // 2. 채용 공고
   recruit: '/recruit',
-  // 3. 산타 면접
+  // 면접과 심사 (UI-06~11)
   interview: '/interview',
-  // 4. 합격 통지서
+  // 결과, 임명, 첫 업무 (UI-12~14)
   result: '/result',
-  // 5. 반쪽 보내기
-  send: '/send',
-  // 6. 링크 공유, 답례 기다리기
+  hired: '/hired',
+  mission: '/mission',
+  // 반쪽 뽑기 (UI-15~17)
+  draw: '/draw',
+  // 링크 공유, 답례 기다리기 (UI-18)
   sent: (token: string) => `/send/${token}`,
+  // 합체 결과 (UI-20, 21)
   merged: (token: string) => `/merged/${token}`,
-  // 7. 정식 채용 심사 보류
-  review: '/review',
-  // 8. 후원과 발령
-  donate: '/donate',
+  // 정식 산타 임명 (UI-22)
   promotion: '/promotion',
+  // 후원, 감사, 엔딩 (UI-23~25)
+  donate: '/donate',
+  thanks: '/thanks',
+  ending: '/ending',
   // 언제든 들르는 곳
   inbox: '/inbox',
 } as const
@@ -40,6 +43,8 @@ export const LEGACY: [pattern: string, to: (token: string) => string][] = [
   ['/intro', () => paths.story],
   ['/apply', () => paths.interview],
   ['/appointment', () => paths.result],
-  ['/gift', () => paths.send],
-  ['/report', () => paths.send],
+  ['/send', () => paths.draw],
+  ['/gift', () => paths.draw],
+  ['/report', () => paths.draw],
+  ['/review', () => paths.donate],
 ]

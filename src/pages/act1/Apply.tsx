@@ -1,147 +1,161 @@
-import { useEffect, useState } from 'react'
-import { motion } from 'motion/react'
-import { Page, Button, BottomCTA, Choice, Loading, DeptBar, toast } from '../../components/ui'
-import { FadeSlide } from '../../components/motion'
-import { SantaMascot } from '../../components/art'
+import { useState } from 'react'
+import { Btn, Cta, Gif, Scene, Txt, errMsg, toast, usePreload } from '../../components/scene'
 import { api } from '../../lib/api'
 import { navigate } from '../../lib/router'
 import { paths } from '../../lib/routes'
 import { getPendingToken, setSanta } from '../../lib/session'
 import type { QA } from '../../lib/types'
-import { Pop, Bob } from './fx'
-import './Apply.css'
+import './act1.css'
 
 const QUESTIONS: { q: string; options: string[] }[] = [
-  { q: '올해 크리스마스 계획을 말씀해 주십시오.', options: ['이불 속', '넷플릭스', '배달 음식', '계획 없음'] },
-  { q: '크리스마스 이브 밤, 전 애인에게 "잘 지내?"가 온다면?', options: ['읽씹', '답장', '재결합', '차단'] },
+  { q: '올해 크리스마스 계획을\n말씀해 주십시오.', options: ['이불 속에서 뒹굴기', '넷플릭스 정주행', '배달 음식 먹기', '아직 계획이 없습니다'] },
   {
-    q: '배달 갔더니 선물 받을 사람이 커플입니다. 어떻게 하시겠습니까?',
-    options: ['그래도 배달', '선물을 반으로 쪼갠다', '내가 갖는다'],
+    q: '크리스마스 이브 밤, 전 애인에게\n“잘 지내?”가 온다면?',
+    options: ['읽고 답장하지 않는다', '잘 지낸다고 답장한다', '다시 만날지 고민한다', '차단한다'],
   },
+  { q: '배달 갔더니 선물 받을 사람이\n커플입니다. 어떻게 하시겠습니까?', options: ['그래도 배달한다', '선물을 반으로 쪼갠다', '그냥 내가 갖는다'] },
 ]
+const LAST = QUESTIONS.length - 1
 
-const MOODS = ['idle', 'wink', 'happy', 'shock'] as const
-const CHEERS = [
-  '첫 문항입니다. 솔직하게, 어차피 합격입니다.',
-  '전 애인 관련 문항입니다. 심호흡 후 선택해 주십시오.',
-  '마지막 기본 문항입니다. 산타 적성이 드러납니다.',
-]
+const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms))
 
+type Step = 'name' | number | 'review'
+
+/** 면접 UI-06(이름) → 07~09(질문 3개) → 11(심사). UI-10 AI 꼬리 질문은 빼기로 했다 */
 export default function Apply() {
-  const nickname = localStorage.getItem('nickname') ?? ''
-  const [step, setStep] = useState(0) // 0~2 기본 질문
+  const [step, setStep] = useState<Step>('name')
+  const [nickname, setNickname] = useState(() => localStorage.getItem('nickname') ?? '')
   const [picks, setPicks] = useState<string[]>(['', '', ''])
-  const [busy, setBusy] = useState(false)
+  usePreload('gif/santa-crt.gif')
 
-  useEffect(() => {
-    if (!nickname) navigate(paths.recruit, true)
-  }, [nickname])
-
-  if (!nickname) return null
-
-  const basics: QA[] = QUESTIONS.map((x, i) => ({ question: x.q, answer: picks[i] }))
-
-  const next = async () => {
-    if (!picks[step]) {
-      toast('답변을 선택해 주십시오')
-      return
-    }
-    if (step < 2) {
-      setStep(step + 1)
-      return
-    }
-    setBusy(true)
+  const start = () => {
+    const name = nickname.trim()
+    if (!name) return toast('이름을 입력해 주세요.')
     try {
-      const santa = await api.createSanta(nickname, basics, getPendingToken() ?? undefined)
+      localStorage.setItem('nickname', name)
+    } catch {
+      // 저장 못 해도 이번 면접에는 쓴다
+    }
+    setStep(0)
+  }
+
+  const next = async (n: number) => {
+    if (!picks[n]) return toast('답변을 선택해 주세요.')
+    if (n < LAST) return setStep(n + 1)
+    setStep('review')
+    try {
+      const answers: QA[] = QUESTIONS.map((x, i) => ({ question: x.q.replace(/\n/g, ' '), answer: picks[i] }))
+      const [santa] = await Promise.all([api.createSanta(nickname.trim(), answers, getPendingToken() ?? undefined), wait(2600)])
       setSanta(santa)
       navigate(paths.result, true) // 뒤로 가기로 지원서를 다시 내지 않게 한다
     } catch (e) {
-      toast(e instanceof Error ? e.message : '서류에 문제가 생겼습니다. 다시 제출해 주십시오.')
-      setBusy(false)
+      toast(errMsg(e))
+      setStep(LAST)
     }
   }
 
-  if (busy) {
+  if (step === 'review') {
     return (
-      <Page bg="paper">
-        <DeptBar dept="hospital" step="1/5" />
-        <div className="apply-loading">
-          <Bob amp={10} dur={0.9}>
-            <SantaMascot size={120} mood="shock" />
-          </Bob>
-          <Loading mascot={false} message="북극의원에서 염장 면역을 검사 중입니다" />
+      <Scene back={false}>
+        <Txt size={19} mt={65} tone="accent">
+          ANALYZING...
+        </Txt>
+        <Gif name="santa-crt" alt="컴퓨터로 지원서를 심사하는 산타" size={340} mt={70} />
+        <Txt as="h1" size={28} mt={55}>
+          염장 면역 심사 중
+        </Txt>
+        <div className="a1-load" role="progressbar" aria-label="심사 진행">
+          <i />
         </div>
-      </Page>
+        <Txt size={15} mt={24} tone="muted">
+          산타가 열심히 심사하고 있습니다.
+        </Txt>
+      </Scene>
     )
   }
 
-  const onPickKey = (e: React.KeyboardEvent) => {
-    if (e.key !== 'Enter' || e.nativeEvent.isComposing || e.repeat) return
-    if ((e.target as HTMLElement).tagName === 'BUTTON' && !picks[step]) return
-    e.preventDefault()
-    next()
+  if (step === 'name') {
+    return (
+      <Scene className="iv iv--name">
+        <Office talk="이름" />
+        <section className="iv-sheet">
+          <Txt size={19} tone="accent">
+            INTERVIEW
+          </Txt>
+          <Txt as="h1" size={26} mt={18}>
+            이름을 알려주세요!
+          </Txt>
+          <Txt size={15} mt={15} tone="muted">
+            산타 면접에 사용할 이름입니다.
+          </Txt>
+          <input
+            className="iv-name"
+            value={nickname}
+            onChange={(e) => setNickname(e.target.value)}
+            maxLength={10}
+            placeholder="닉네임 입력"
+            aria-label="닉네임"
+            enterKeyHint="go"
+          />
+          <Cta>
+            <Btn onClick={start} enter>
+              면접 시작
+            </Btn>
+          </Cta>
+        </section>
+      </Scene>
+    )
   }
 
-  const progress = ((step + 1) / 3) * 100
-
+  const { q, options } = QUESTIONS[step]
   return (
-    <Page bg="paper">
-      <DeptBar dept="hr" step="1/5" />
-      <div className="apply" onKeyDown={onPickKey}>
-        <Pop i={0}>
-          <header className="apply-head">
-            <span className="apply-doc">임시 산타 입사지원서</span>
-            <span className="apply-step">{step + 1} / 3</span>
-          </header>
-        </Pop>
-        <div className="apply-bar" aria-hidden>
-          <motion.div
-            className="apply-bar-fill"
-            initial={false}
-            animate={{ scaleX: progress / 100 }}
-            transition={{ type: 'spring', stiffness: 260, damping: 16 }}
-          />
+    <Scene className="iv" back={() => setStep(step === 0 ? 'name' : step - 1)}>
+      <header className="iv-head">
+        <span>SOLO INTERVIEW</span>
+        <b>
+          {step + 1}/{QUESTIONS.length}
+        </b>
+      </header>
+      <Office talk={q} />
+      <section className="iv-panel">
+        <span className="iv-tab">산타 면접관</span>
+        <h1 className="iv-q" key={q} aria-live="polite">
+          {q}
+        </h1>
+        <div className={`iv-options iv-options--${options.length}`} role="radiogroup" aria-label="답변 선택">
+          {options.map((o) => (
+            <button
+              key={o}
+              type="button"
+              role="radio"
+              aria-checked={picks[step] === o}
+              onClick={() => setPicks(picks.map((p, i) => (i === step ? o : p)))}
+            >
+              <i aria-hidden />
+              {o}
+            </button>
+          ))}
         </div>
+        <Btn onClick={() => void next(step)} enter>
+          {step === LAST ? '면접 제출' : '다음'}
+        </Btn>
+      </section>
+    </Scene>
+  )
+}
 
-        <Pop i={1}>
-          <dl className="apply-meta">
-            <div>
-              <dt>지원자</dt>
-              <dd>{nickname}</dd>
-            </div>
-            <div>
-              <dt>지원 직무</dt>
-              <dd>임시 산타</dd>
-            </div>
-          </dl>
-        </Pop>
-
-        <Pop i={2}>
-          <div className="apply-guide">
-            <Bob amp={3} dur={1.8}>
-              <SantaMascot size={64} mood={MOODS[step]} />
-            </Bob>
-            <p className="apply-bubble">{CHEERS[step]}</p>
-          </div>
-        </Pop>
-
-        <FadeSlide k={`q${step}`}>
-          <section className="apply-q">
-            <p className="apply-no">문항 {step + 1}</p>
-            <h2 className="apply-text">{QUESTIONS[step].q}</h2>
-            <Choice
-              options={QUESTIONS[step].options}
-              value={picks[step]}
-              onChange={(v) => setPicks(picks.map((p, i) => (i === step ? v : p)))}
-            />
-          </section>
-        </FadeSlide>
+/** 면접실. 산타는 숨 쉬고 깜빡이며 받아 적고, talk(질문)가 바뀔 때마다 잠깐 말한다 */
+function Office({ talk }: { talk: string }) {
+  const part = (name: string) => `/pixel/char/santa-interviewer${name}.webp`
+  return (
+    <div className="iv-stage">
+      <img className="iv-office" src="/pixel/bg/interview.webp" alt="" draggable={false} />
+      <div className="iv-santa" role="img" aria-label="지원서를 들고 있는 산타 면접관">
+        <img src={part('')} alt="" draggable={false} />
+        <img className="iv-eyes" src={part('-eyes')} alt="" draggable={false} />
+        <img key={talk} className="iv-mouth" src={part('-mouth')} alt="" draggable={false} />
+        <img className="iv-hand" src={part('-hand')} alt="" draggable={false} />
       </div>
-      <BottomCTA>
-        <Button full color="red" onClick={next}>
-          {step < 2 ? '다음 문항' : '서류 제출'}
-        </Button>
-      </BottomCTA>
-    </Page>
+    </div>
   )
 }

@@ -1,36 +1,37 @@
 import { useEffect, type ReactElement } from 'react'
-import { MotionConfig } from 'motion/react'
 import { legacyPath, match, navigate, usePath } from './lib/router'
 import { paths } from './lib/routes'
 import { getSanta } from './lib/session'
 import Intro from './pages/intro/Intro'
 import Landing from './pages/act1/Landing'
 import Apply from './pages/act1/Apply'
-import Result from './pages/act1/Result'
-import GiftPage from './pages/act2/GiftPage'
+import { Hired, Mission, Report } from './pages/act1/Result'
+import Draw from './pages/act2/Draw'
 import Share from './pages/act2/Share'
 import FriendReceive from './pages/act2/FriendReceive'
-import Reveal from './pages/act2/Reveal'
 import Merged from './pages/act2/Merged'
-import Review from './pages/act2/Review'
-import Donate from './pages/act3/Donate'
 import Promotion from './pages/act3/Promotion'
+import Donate, { Thanks } from './pages/act3/Donate'
+import Ending from './pages/act3/Ending'
 import Inbox from './pages/inbox/Inbox'
 
 // 서비스 흐름 순서 (흐름 설명은 lib/routes.ts)
 const ROUTES: [pattern: string, render: (p: Record<string, string>) => ReactElement][] = [
-  [paths.shareLink(':token'), (p) => <FriendReceive token={p.token} />],
-  [paths.open(':token'), (p) => <Reveal token={p.token} />],
+  [paths.shareLink(':token'), (p) => <FriendReceive key={p.token} token={p.token} />],
+  [paths.open(':token'), (p) => <Draw key={p.token} token={p.token} />],
   [paths.story, () => (getSanta() ? <Redirect to={paths.recruit} /> : <Intro />)],
   [paths.recruit, () => <Landing />],
   [paths.interview, () => <Apply />],
-  [paths.result, () => <Result />],
-  [paths.send, () => <GiftPage />],
-  [paths.sent(':token'), (p) => <Share token={p.token} />],
-  [paths.merged(':token'), (p) => <Merged token={p.token} />],
-  [paths.review, () => <Review />],
-  [paths.donate, () => <Donate />],
+  [paths.result, () => <Report />],
+  [paths.hired, () => <Hired />],
+  [paths.mission, () => <Mission />],
+  [paths.draw, () => <Draw key="mine" />],
+  [paths.sent(':token'), (p) => <Share key={p.token} token={p.token} />],
+  [paths.merged(':token'), (p) => <Merged key={p.token} token={p.token} />],
   [paths.promotion, () => <Promotion />],
+  [paths.donate, () => <Donate />],
+  [paths.thanks, () => <Thanks />],
+  [paths.ending, () => <Ending />],
   [paths.inbox, () => <Inbox />],
 ]
 
@@ -39,7 +40,8 @@ function Redirect({ to }: { to: string }) {
   return null
 }
 
-function Route({ path }: { path: string }) {
+export default function App() {
+  const path = usePath()
   for (const [pattern, render] of ROUTES) {
     const params = match(pattern, path)
     if (params) return render(params)
@@ -47,13 +49,4 @@ function Route({ path }: { path: string }) {
   // 예전 주소는 ?gift= 같은 값까지 그대로 넘기고, 없는 주소는 처음으로 보낸다
   const moved = legacyPath(path)
   return <Redirect to={moved ? moved + window.location.search : paths.story} />
-}
-
-export default function App() {
-  const path = usePath()
-  return (
-    <MotionConfig reducedMotion="user">
-      <Route path={path} />
-    </MotionConfig>
-  )
 }
