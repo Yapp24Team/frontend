@@ -5,7 +5,7 @@ import { navigate } from '../../lib/router'
 import type { Exchange } from '../../lib/types'
 import { BottomCTA, Button, Page } from '../../components/ui'
 import { GiftMerge, NoticeUnfold, confettiBurst } from '../../components/motion'
-import { CountUp, EmptyState, Head, Sparkles, Wait } from './shared'
+import { CountUp, EmptyState, Head, Sparkles, Wait, stripNoticeTitle } from './shared'
 import { HalfGiftArt } from '../../components/art'
 
 export default function Merged({ token }: { token: string }) {
@@ -96,7 +96,7 @@ export default function Merged({ token }: { token: string }) {
 
             {ex.counterNotice ? (
               <NoticeUnfold title="맞제보 통지서">
-                <p className="a2-notice">{ex.counterNotice}</p>
+                <p className="a2-notice">{stripNoticeTitle(ex.counterNotice)}</p>
               </NoticeUnfold>
             ) : null}
 

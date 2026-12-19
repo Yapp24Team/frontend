@@ -7,7 +7,7 @@ import { BottomCTA, Button, Page } from '../../components/ui'
 import { NoticeUnfold } from '../../components/motion'
 import { Stamp } from '../../components/motion'
 import { GiftUnbox } from './GiftUnbox'
-import { EmptyState, GiftCard, Head, Pop, Sparkles, Wait } from './shared'
+import { EmptyState, GiftCard, Head, Pop, Sparkles, Wait, stripNoticeTitle } from './shared'
 
 export default function FriendReceive({ token }: { token: string }) {
   const santa = getSanta()
@@ -133,7 +133,7 @@ export default function FriendReceive({ token }: { token: string }) {
           </Pop>
         )}
         <NoticeUnfold title="솔로 제보 통지서">
-          <p className="a2-notice">{ex.notice ?? '통지서가 도착했습니다.'}</p>
+          <p className="a2-notice">{ex.notice ? stripNoticeTitle(ex.notice) : '통지서가 도착했습니다.'}</p>
         </NoticeUnfold>
         <Pop i={5}>
           <GiftCard gift={ex.fromGift} owner={`제공: ${ex.fromSanta.codename}`} half="left" animate={false} />

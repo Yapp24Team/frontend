@@ -5,7 +5,7 @@ import { getGift, getSanta, setLastToken } from '../../lib/session'
 import type { Exchange } from '../../lib/types'
 import { BottomCTA, Button, Page, toast } from '../../components/ui'
 import { NoticeUnfold } from '../../components/motion'
-import { Dots, EmptyState, Head, Mascot, Pop, Wait, errMsg } from './shared'
+import { Dots, EmptyState, Head, Mascot, Pop, Wait, errMsg, stripNoticeTitle } from './shared'
 
 export default function Share({ token }: { token: string }) {
   const santa = getSanta()
@@ -116,7 +116,7 @@ export default function Share({ token }: { token: string }) {
         />
 
         <NoticeUnfold title="솔로 제보 통지서">
-          <p className="a2-notice">{ex.notice ?? '통지서를 작성하지 못했습니다.'}</p>
+          <p className="a2-notice">{ex.notice ? stripNoticeTitle(ex.notice) : '통지서를 작성하지 못했습니다.'}</p>
         </NoticeUnfold>
 
         <Pop i={4}>

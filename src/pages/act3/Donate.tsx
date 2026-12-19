@@ -124,7 +124,11 @@ export default function Donate() {
 
       <BottomCTA>
         <Button full disabled={!valid} onClick={() => setSheet(true)}>
-          {valid ? `${amount.toLocaleString()}원 배달하기` : '품목을 선택해 주세요'}
+          {valid
+            ? `${amount.toLocaleString()}원 배달하기`
+            : isCustom && customAmount > 0
+              ? '100원 이상 입력해 주세요'
+              : '품목을 선택해 주세요'}
         </Button>
       </BottomCTA>
 
