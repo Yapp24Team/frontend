@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { GiftIcon, HalfGiftArt } from '../../components/art'
+import { HalfGiftArt } from '../../components/art'
 import { confettiBurst } from '../../components/motion'
 import { GIFTS, type GiftType } from '../../lib/types'
 import { Pop, Sparkles } from './shared'
@@ -65,7 +65,7 @@ export function GiftUnbox({ type, from, onNext }: Props) {
               }
             >
               <Sparkles count={6} />
-              <GiftIcon size={176} half="full" rarity="희귀" />
+              <img src="/figma/prop-giftbox.png" alt="선물 상자" width={176} height={176} style={{ imageRendering: 'pixelated', objectFit: 'contain' }} />
             </motion.button>
             <Pop i={2}>
               <p className="ub-hint">{type ? '상자를 눌러 열어보세요' : '상자를 확인하는 중…'}</p>
@@ -90,9 +90,13 @@ export function GiftUnbox({ type, from, onNext }: Props) {
               <p className="ub-half">…그런데 반쪽입니다.</p>
             </Pop>
             {from && (
-              <Pop i={5} className="ub-from">
-                <span className="ub-from-name">{from.codename}님이 보낸 반쪽</span>
-                {from.message && <p className="ub-from-msg">“{from.message}”</p>}
+              <Pop i={5} className="ub-letter">
+                <img className="ub-letter-bg" src="/figma/card-letter.png" alt="편지지" style={{ imageRendering: 'pixelated' }} />
+                <div className="ub-letter-text">
+                  <span className="ub-letter-to">To. 나의 솔로 친구</span>
+                  {from.message && <p className="ub-letter-msg">{from.message}</p>}
+                  <span className="ub-letter-from">From. {from.codename}</span>
+                </div>
               </Pop>
             )}
             <Pop i={6} className="ub-next">

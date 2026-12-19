@@ -58,8 +58,9 @@ export function TextField(props: {
   maxLength?: number
   placeholder?: string
   multiline?: boolean
+  onEnter?: () => void
 }) {
-  const { label, value, onChange, maxLength, placeholder, multiline } = props
+  const { label, value, onChange, maxLength, placeholder, multiline, onEnter } = props
   return (
     <label className="ui-field">
       {label && <span className="ui-field__label">{label}</span>}
@@ -79,6 +80,12 @@ export function TextField(props: {
           maxLength={maxLength}
           placeholder={placeholder}
           onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.nativeEvent.isComposing && onEnter) {
+              e.preventDefault()
+              onEnter()
+            }
+          }}
         />
       )}
       {maxLength !== undefined && (
@@ -107,12 +114,14 @@ export function Choice(props: { options: string[]; value: string; onChange: (v: 
   )
 }
 
-export function Loading({ message }: { message: string }) {
+export function Loading({ message, mascot = true }: { message: string; mascot?: boolean }) {
   return (
     <div className="ui-loading" role="status" aria-live="polite">
-      <div className="ui-loading__mascot" aria-hidden="true">
-        <SantaMascot size={72} mood="idle" />
-      </div>
+      {mascot && (
+        <div className="ui-loading__mascot" aria-hidden="true">
+          <SantaMascot size={72} mood="idle" />
+        </div>
+      )}
       <div className="ui-loading__row">
         <div className="ui-loading__flakes" aria-hidden="true">
           <span className="ui-loading__flake" />
@@ -150,3 +159,4 @@ export function toast(message: string) {
   window.setTimeout(() => el.classList.add('ui-toast--out'), 2200)
   window.setTimeout(() => el.remove(), 2500)
 }
+export { DeptBar, type Dept } from './DeptBar'

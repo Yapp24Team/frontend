@@ -1,50 +1,63 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { toPng } from 'html-to-image'
 import { getSanta } from '../../lib/session'
 import { navigate } from '../../lib/router'
-import type { Statue } from '../../lib/types'
-import { Page, Button, BottomCTA } from '../../components/ui'
+import { Page, Button, BottomCTA, DeptBar, toast } from '../../components/ui'
 import { Stamp, confettiBurst } from '../../components/motion'
 import { SantaMascot } from '../../components/art'
-import StatueFigure from './StatueFigure'
 import { Pop, Float, Sparkles } from './fx'
 import './Promotion.css'
 
-function readStatue(): Statue | null {
-  try {
-    const v = localStorage.getItem('statue')
-    return v ? (JSON.parse(v) as Statue) : null
-  } catch {
-    return null
-  }
-}
-
 const APPROVERS = ['담당', '인사팀장', '산타 본부장']
-
-// 외부 후원처. 제휴 관계 아님 → 이름만 글자로, 로고·사진 금지, "제휴/공식 후원" 표현 금지
-const REAL_DONATIONS = [
-  { emoji: '🎁', title: '아이의 소원 이뤄주기', org: '초록우산 산타원정대', url: 'https://santa.chorogusan.or.kr' },
-  { emoji: '🥛', title: '혼자 계신 어르신 안부 묻기', org: '어르신의 안부를 묻는 우유배달', url: 'https://milk1009.org' },
-]
 
 export default function Promotion() {
   const santa = getSanta()
-  const statue = useMemo(readStatue, [])
+  const cardRef = useRef<HTMLDivElement>(null)
+  const [saving, setSaving] = useState(false)
+
+  const saveCard = async () => {
+    if (!cardRef.current || saving) return
+    setSaving(true)
+    try {
+      await document.fonts.ready
+      const url = await toPng(cardRef.current, { pixelRatio: 2, cacheBust: true })
+      const blob = await (await fetch(url)).blob()
+      const file = new File([blob], 'santa-card.png', { type: 'image/png' })
+      if (navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: '산타도 솔로야' })
+          return
+        } catch (e) {
+          if (e instanceof DOMException && e.name === 'AbortError') return
+        }
+      }
+      const a = document.createElement('a')
+      a.href = url
+      a.download = 'santa-card.png'
+      a.click()
+    } catch {
+      toast('카드 저장에 실패했습니다. 화면을 캡처해 주세요.')
+    } finally {
+      setSaving(false)
+    }
+  }
 
   useEffect(() => {
-    if (!santa || !statue) {
-      navigate(santa ? '/donate' : '/', true)
+    if (!santa) {
+      navigate('/', true)
       return
     }
     const t = setTimeout(() => confettiBurst(), 2300)
     return () => clearTimeout(t)
-  }, [santa, statue])
+  }, [santa])
 
-  if (!santa || !statue) return null
+  if (!santa) return null
 
   const no = `산타인사 제2026-1224-${String(santa.id).padStart(4, '0')}호`
 
   return (
     <Page bg="snow">
+      <DeptBar dept="hr" />
       <div className="promo-wrap">
         <Pop>
           <section className="promo-doc">
@@ -86,58 +99,32 @@ export default function Promotion() {
         </Pop>
 
         <Pop delay={2.4}>
-          <section className="promo-real" aria-labelledby="promo-real-title">
-            <h2 className="promo-h2" id="promo-real-title">진짜 산타가 되어볼까요?</h2>
-            <ul className="promo-real-list">
-              {REAL_DONATIONS.map((d) => (
-                <li key={d.url}>
-                  <a className="promo-real-link" href={d.url} target="_blank" rel="noopener noreferrer">
-                    <span className="promo-real-emoji" aria-hidden="true">{d.emoji}</span>
-                    <span className="promo-real-text">
-                      <b>{d.title}</b>
-                      <span>{d.org}</span>
-                    </span>
-                    <span className="promo-real-go" aria-hidden="true">↗</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <p className="promo-real-note">외부 페이지로 이동합니다. 본 서비스는 위 단체들과 제휴 관계가 아닙니다.</p>
-          </section>
-        </Pop>
-
-        <Pop delay={2.8}>
-          <section className="promo-statue">
-            <h2 className="promo-h2">나의 동상</h2>
-            <StatueFigure tier={statue.tier} size="l" />
-            <p className="promo-tier">{statue.tier} 동상</p>
-            <p className="promo-epitaph">{statue.epitaph}</p>
-          </section>
-        </Pop>
-
-        <Pop delay={3.2}>
           <section className="promo-share">
-            <p className="promo-share-hint">캡처해서 공유하세요</p>
-            <div className="promo-card">
-              <p className="promo-card-badge">정식 산타</p>
-              <div className="promo-card-fig">
-                <StatueFigure tier={statue.tier} size="m" />
+            <p className="promo-share-hint">정식 산타 인증 카드를 저장해 공유하세요</p>
+            <div className="promo-card" ref={cardRef}>
+              <img className="promo-card-frame" src="/figma/card-idbadge.png" alt="정식 산타 사원증 틀" />
+              <div className="promo-card-text">
+                <p className="promo-card-badge">정식 산타</p>
+                <p className="promo-card-code">{santa.codename}</p>
+                {santa.report && (
+                  <>
+                    <p className="promo-card-immu">염장 면역 {santa.report.immunity}%</p>
+                    <p className="promo-card-type">{santa.report.typeName}</p>
+                  </>
+                )}
               </div>
-              <p className="promo-card-code">{santa.codename}</p>
-              {santa.report && (
-                <p className="promo-card-immu">
-                  염장 면역 {santa.report.immunity}% · {santa.report.typeName}
-                </p>
-              )}
-              <p className="promo-card-epitaph">{statue.epitaph}</p>
-              <p className="promo-card-url">{window.location.origin}</p>
+            </div>
+            <div className="promo-save">
+              <Button full variant="outline" loading={saving} onClick={saveCard}>
+                카드 저장
+              </Button>
             </div>
           </section>
         </Pop>
       </div>
       <BottomCTA>
-        <Button full onClick={() => navigate('/tree')}>
-          트리 보러 가기
+        <Button full onClick={() => navigate('/plaza')}>
+          산타 광장 가기
         </Button>
       </BottomCTA>
     </Page>

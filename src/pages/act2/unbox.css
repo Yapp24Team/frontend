@@ -146,3 +146,47 @@
 @media (prefers-reduced-motion: reduce) {
   .ub-hint, .ub-glow { animation: none; }
 }
+
+.ub-letter {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 480 / 511;
+  margin: 0 auto;
+}
+.ub-letter-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ub-letter-text {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  top: 24%;
+  bottom: 22%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: var(--font-body);
+  color: var(--gray-10);
+  text-align: left;
+}
+.ub-letter-to,
+.ub-letter-from {
+  font-family: var(--font-body);
+  font-size: var(--fs-cap);
+  font-weight: 700;
+  color: var(--red-10);
+}
+.ub-letter-from { margin-top: auto; text-align: right; }
+.ub-letter-msg {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-body2);
+  font-weight: 600;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow: hidden;
+}

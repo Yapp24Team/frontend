@@ -240,6 +240,20 @@ export default function Intro() {
   const next = useCallback(() => (step >= LAST ? finish() : setStep(step + 1)), [step, finish])
 
   useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.isComposing || e.repeat) return
+      if (e.key === 'Enter' || e.key === ' ') {
+        const t = e.target as HTMLElement | null
+        if (t && t.tagName === 'BUTTON') return
+        e.preventDefault()
+        next()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [next])
+
+  useEffect(() => {
     window.scrollTo(0, 0)
   }, [step])
 
