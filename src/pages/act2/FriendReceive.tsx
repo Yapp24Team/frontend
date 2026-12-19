@@ -121,20 +121,18 @@ export default function FriendReceive({ token }: { token: string }) {
           eyebrow="산타 인사팀"
           mood="wink"
           title={santa ? `${ex.fromSanta.codename}님이 귀하를 제보했습니다` : '귀하도 산타가 될 자격이 있습니다'}
-          sub={
-            santa
-              ? '통지서를 확인하고 반쪽 선물에 답례해 주십시오. 수신 거부는 접수되지 않습니다.'
-              : `${ex.fromSanta.codename}님이 귀하를 솔로로 제보했습니다. 나머지 반쪽은 임시 산타만 보낼 수 있습니다.`
-          }
+          sub={santa ? undefined : '나머지 반쪽은 임시 산타만 보낼 수 있습니다.'}
         />
         {!santa && (
           <Pop i={1} className="a2-qualify">
             <Stamp text="자격 확인" delay={0.5} />
           </Pop>
         )}
-        <NoticeUnfold title="솔로 제보 통지서">
-          <p className="a2-notice">{ex.notice ? stripNoticeTitle(ex.notice) : '통지서가 도착했습니다.'}</p>
-        </NoticeUnfold>
+        <div className="a2-notice-gap">
+          <NoticeUnfold title="솔로 제보 통지서">
+            <p className="a2-notice">{ex.notice ? stripNoticeTitle(ex.notice) : '통지서가 도착했습니다.'}</p>
+          </NoticeUnfold>
+        </div>
         <Pop i={5}>
           <GiftCard gift={ex.fromGift} owner={`제공: ${ex.fromSanta.codename}`} half="left" animate={false} />
         </Pop>
