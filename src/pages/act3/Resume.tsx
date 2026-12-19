@@ -66,12 +66,6 @@ export default function Resume({ onRestart }: { onRestart: () => void }) {
             </ol>
           </section>
         </Pop>
-
-        <Pop delay={0.3}>
-          <button className="resume-link" onClick={() => navigate('/plaza')}>
-            산타 광장 구경하기
-          </button>
-        </Pop>
       </div>
 
       <BottomCTA>
