@@ -270,6 +270,20 @@ export default function Intro() {
 
   const overlay = useMemo(() => (scene === 0 ? <Fever key="fever" /> : scene === 1 ? <Diagnosis key="diag" /> : null), [scene])
 
+  // 엔터와 스페이스로도 넘긴다. 버튼에 포커스가 있으면 버튼 자체 동작에 맡긴다
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.isComposing || e.repeat) return
+      if (e.key !== 'Enter' && e.key !== ' ') return
+      if ((e.target as HTMLElement | null)?.tagName === 'BUTTON') return
+      e.preventDefault()
+      if (isPoster) finish()
+      else next()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
   return (
     <div className="st">
       <main className="st-frame">

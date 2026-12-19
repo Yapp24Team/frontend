@@ -1,10 +1,11 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import { Page, Button, BottomCTA } from '../../components/ui'
+import { Page, Button, BottomCTA, DeptBar, toast } from '../../components/ui'
 import { Stamp, confettiBurst } from '../../components/motion'
 import { SantaMascot } from '../../components/art'
 import { navigate } from '../../lib/router'
-import { getSanta } from '../../lib/session'
+import { getPendingToken, getSanta } from '../../lib/session'
+import { toPng } from 'html-to-image'
 import { Pop, Bob, Sparkles, CountUp } from './fx'
 import './Result.css'
 
@@ -18,44 +19,93 @@ export default function Result() {
       return
     }
     if (!report) {
-      navigate('/appointment', true)
+      navigate('/', true)
       return
     }
-    const t = setTimeout(() => confettiBurst(), 1500)
+    const t = setTimeout(() => confettiBurst(), 2500)
     return () => clearTimeout(t)
   }, [santa, report])
 
+  const token = getPendingToken()
+  const go = () => navigate(token ? `/x/${token}/reply` : '/gift')
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' || e.isComposing || e.repeat) return
+      if ((e.target as HTMLElement | null)?.tagName === 'BUTTON') return
+      e.preventDefault()
+      navigate(token ? `/x/${token}/reply` : '/gift')
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [token])
+
+  const cardRef = useRef<HTMLElement>(null)
+  const [saving, setSaving] = useState(false)
+
   if (!santa || !report) return null
+
+  const save = async () => {
+    const node = cardRef.current
+    if (!node || saving) return
+    setSaving(true)
+    try {
+      await document.fonts.ready
+      const bg = getComputedStyle(document.documentElement).getPropertyValue('--gold-105').trim() || undefined
+      const url = await toPng(node, { pixelRatio: 2, backgroundColor: bg, cacheBust: true })
+      const blob = await (await fetch(url)).blob()
+      const file = new File([blob], 'santa-pass.png', { type: 'image/png' })
+      if (navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: '임시 산타 합격 통지서' })
+        } catch (e) {
+          if (e instanceof DOMException && e.name === 'AbortError') return
+          throw e
+        }
+      } else {
+        const a = document.createElement('a')
+        a.href = url
+        a.download = 'santa-pass.png'
+        document.body.appendChild(a)
+        a.click()
+        a.remove()
+        toast('합격 통지서를 저장했습니다')
+      }
+    } catch {
+      toast('저장에 실패했습니다. 잠시 후 다시 시도해 주십시오')
+    } finally {
+      setSaving(false)
+    }
+  }
 
   const no = String(santa.id).padStart(4, '0')
 
   return (
     <Page bg="snow">
+      <DeptBar dept="hr" step="2/5" />
       <div className="rs">
         <motion.article
           className="rs-paper"
+          ref={cardRef}
           initial={{ opacity: 0, y: 60, scaleY: 0.8, scaleX: 1.05 }}
           animate={{ opacity: 1, y: 0, scaleY: 1, scaleX: 1 }}
           transition={{ type: 'spring', stiffness: 220, damping: 13 }}
         >
           <Sparkles />
+          <img className="rs-deco rs-deco--clip" src="/figma/prop-clipboard.png" alt="클립보드" draggable={false} />
+          <img className="rs-deco rs-deco--thermo" src="/figma/prop-thermometer.png" alt="체온계" draggable={false} />
           <header className="rs-head">
-            <p className="rs-org">북극의원</p>
-            <p className="rs-no">검사 제2026-{no}호</p>
+            <p className="rs-org">산타 인사팀 · 북극의원 합동 발급</p>
+            <p className="rs-no">제2026-1224-{no}호</p>
           </header>
-          <h1 className="rs-title">염장 면역 정밀검사 결과서</h1>
+          <h1 className="rs-title">임시 산타 합격 통지서</h1>
 
-          <Pop i={1}>
-            <dl className="rs-meta">
-              <div>
-                <dt>검사 대상</dt>
-                <dd>{santa.nickname}</dd>
-              </div>
-              <div>
-                <dt>검사일</dt>
-                <dd>2026-12-24</dd>
-              </div>
-            </dl>
+          <Pop i={2}>
+            <div className="rs-code">
+              <span className="rs-code-label">코드네임</span>
+              <span className="rs-code-name">{santa.codename}</span>
+              <span className="rs-badge">{report.typeName}</span>
+            </div>
           </Pop>
 
           <Pop i={2} from="zoom">
@@ -90,43 +140,45 @@ export default function Result() {
                       transition={{ delay: 0.9 + i * 0.35, type: 'spring', stiffness: 90, damping: 14 }}
                     />
                   </div>
-                  <p className="rs-metric-comment">{m.comment}</p>
                 </div>
               </Pop>
             ))}
           </section>
 
-          <Pop i={7}>
-            <div className="rs-type">
-              <span className="rs-type-label">솔로 유형</span>
-              <h2 className="rs-type-name">{report.typeName}</h2>
-              <p className="rs-type-desc">{report.typeDescription}</p>
+          <Pop i={8}>
+            <div className="rs-doc">
+              <p className="rs-doc-rx">
+                <strong>처방</strong> {report.prescription.replace(/^처방\s*:\s*/, "")}
+              </p>
             </div>
           </Pop>
 
-          <Pop i={8}>
-            <div className="rs-doc">
-              <p className="rs-doc-label">담당 엘프 의사 소견</p>
-              <p className="rs-doc-text">{report.opinion}</p>
-              <p className="rs-doc-rx">
-                <strong>처방</strong> {report.prescription}
-              </p>
+          <Pop i={9}>
+            <div className="rs-hr">
+              <p className="rs-hr-lead">위 사람을 임시 산타로 임명함.</p>
+              <p className="rs-hr-all">인력난으로 전원 합격</p>
             </div>
           </Pop>
 
           <footer className="rs-foot">
             <p>2026년 12월 24일</p>
-            <p className="rs-sign">북극의원 담당의 엘프</p>
+            <div className="rs-stamps">
+              <div className="rs-stamp rs-stamp--l">
+                <Stamp text="북극의원" color="green" delay={2.4} />
+              </div>
+              <div className="rs-stamp rs-stamp--r">
+                <Stamp text="산타 인사팀" color="red" delay={2.9} />
+              </div>
+            </div>
           </footer>
-
-          <div className="rs-stamp">
-            <Stamp text="북극의원" color="green" delay={2.4} />
-          </div>
         </motion.article>
       </div>
       <BottomCTA>
-        <Button full color="red" onClick={() => navigate('/appointment')}>
-          위 검사 결과에 따라 임시 산타로 임명합니다
+        <Button full variant="outline" color="green" loading={saving} onClick={save}>
+          합격 통지서 저장
+        </Button>
+        <Button full color="red" onClick={go}>
+          {token ? '답례 반쪽 보내러 가기' : '반쪽 보내러 가기'}
         </Button>
       </BottomCTA>
     </Page>

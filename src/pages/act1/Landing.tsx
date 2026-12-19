@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
-import { Page, Button, BottomCTA, TextField, toast } from '../../components/ui'
+import { Page, Button, BottomCTA, TextField, DeptBar, toast } from '../../components/ui'
 import { SantaMascot, GiftIcon } from '../../components/art'
 import { api } from '../../lib/api'
 import { navigate } from '../../lib/router'
@@ -59,6 +59,7 @@ export default function Landing() {
 
   return (
     <Page bg="snow">
+      <DeptBar dept="hr" />
       <div className="landing">
         <Pop i={0} from="zoom">
           <div className="landing-hero">
@@ -113,12 +114,17 @@ export default function Landing() {
         <Pop i={3}>
           <div className="landing-form">
             {santa && (
-              <button className="landing-link" onClick={() => navigate('/appointment')}>
-                이미 임명되셨나요? 내 임명장 보기
-              </button>
+              <>
+                <button className="landing-link" onClick={() => navigate('/gift')}>
+                  다른 솔로 친구에게 반쪽 보내기
+                </button>
+                <button className="landing-link" onClick={() => navigate('/result')}>
+                  이미 임명되셨나요? 내 합격 통지서 보기
+                </button>
+              </>
             )}
-            <button className="landing-link" onClick={() => navigate('/tree')}>
-              트리 구경하기
+            <button className="landing-link" onClick={() => navigate('/plaza')}>
+              산타 광장 구경하기
             </button>
             <button className="landing-link" onClick={() => navigate('/intro')}>
               인트로 다시 보기
@@ -127,7 +133,7 @@ export default function Landing() {
         </Pop>
       </div>
       <BottomCTA>
-        <TextField label="지원자 성함 (닉네임)" value={nickname} onChange={setNickname} maxLength={10} placeholder="예: 이불산타" />
+        <TextField label="지원자 성함 (닉네임)" value={nickname} onChange={setNickname} onEnter={apply} maxLength={10} placeholder="예: 이불산타" />
         <Button full color="red" onClick={apply}>
           지원하기
         </Button>

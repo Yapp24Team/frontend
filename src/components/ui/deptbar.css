@@ -1,0 +1,29 @@
+.deptbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  margin: 0 0 12px;
+  border-radius: 999px;
+  width: fit-content;
+  max-width: 100%;
+  font-family: var(--font-body);
+  font-size: var(--fs-cap);
+  background: var(--gold-105);
+  color: var(--gray-8);
+  border: 1px solid var(--gold-80);
+}
+.deptbar__hq { color: var(--gray-6); }
+.deptbar__sep { color: var(--gray-5); }
+.deptbar__name { font-family: var(--font-brand); font-weight: 400; color: var(--red-10); }
+.deptbar--hospital .deptbar__name { color: var(--green-10); }
+.deptbar--post .deptbar__name { color: var(--gold-10); }
+.deptbar--plaza .deptbar__name { color: var(--green-20); }
+.deptbar__step {
+  margin-left: 2px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--red-20);
+  color: var(--white);
+  font-weight: 600;
+}

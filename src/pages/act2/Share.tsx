@@ -2,31 +2,46 @@ import { useEffect, useRef, useState } from 'react'
 import { api } from '../../lib/api'
 import { navigate, shareUrl } from '../../lib/router'
 import { getGift, getSanta, setLastToken } from '../../lib/session'
-import type { Exchange } from '../../lib/types'
-import { BottomCTA, Button, Page, toast } from '../../components/ui'
+import type { Exchange, TrackedExchange } from '../../lib/types'
+import { BottomCTA, Button, DeptBar, Page, toast } from '../../components/ui'
 import { NoticeUnfold } from '../../components/motion'
-import { Dots, EmptyState, Head, Pop, Wait, errMsg, stripNoticeTitle } from './shared'
+import { EmptyState, Head, Pop, Wait, stripNoticeTitle } from './shared'
+import { Tracker } from './send/Tracker'
+import './send/send.css'
 
 export default function Share({ token }: { token: string }) {
   const santa = getSanta()
   const [ex, setEx] = useState<Exchange | null>(null)
-  const [hqBusy, setHqBusy] = useState(false)
   const [noticeOpen, setNoticeOpen] = useState(false)
+  const [track, setTrack] = useState<TrackedExchange | null>(null)
   const [failed, setFailed] = useState(false)
   const [tries, setTries] = useState(0)
   const alive = useRef(true)
+  const goneRef = useRef(false)
 
   useEffect(() => {
     alive.current = true
+    goneRef.current = false
+    const finish = (name: string) => {
+      if (goneRef.current) return
+      goneRef.current = true
+      setLastToken(token)
+      toast(`${name} 님의 반쪽이 도착했습니다`)
+      navigate(`/merged/${token}`, true)
+    }
     const load = async () => {
       try {
         const e = await api.getExchange(token)
         if (!alive.current) return
         setEx(e)
         setFailed(false)
-        if (e.completed) {
-          setLastToken(token)
-          navigate(`/merged/${token}`, true)
+        if (e.completed) return finish(e.friendName ?? '친구')
+        if (santa) {
+          const list = await api.sentExchanges(santa.id).catch(() => null)
+          if (!alive.current || !list) return
+          const mine = list.find((t) => t.token === token) ?? null
+          setTrack(mine)
+          if (mine?.status === 'REPLIED') finish(mine.friendName ?? e.friendName ?? '친구')
         }
       } catch {
         if (alive.current) setFailed(true)
@@ -38,6 +53,7 @@ export default function Share({ token }: { token: string }) {
       alive.current = false
       window.clearInterval(id)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, tries])
 
   const friend = ex?.friendName ?? '친구'
@@ -62,32 +78,10 @@ export default function Share({ token }: { token: string }) {
     }
   }
 
-  const goHq = async () => {
-    const gift = getGift()
-    if (!santa || !gift) return toast('반쪽 선물을 먼저 만들어 주십시오.')
-    setHqBusy(true)
-    try {
-      const fresh = await api.createExchange({ santaId: santa.id, giftId: gift.id })
-      const done = await api.hq(fresh.token)
-      setLastToken(done.token)
-      navigate(`/merged/${done.token}`)
-    } catch (e) {
-      toast(errMsg(e))
-      setHqBusy(false)
-    }
-  }
-
-  if (hqBusy) {
-    return (
-      <Page bg="snow">
-        <Wait message="산타 본부가 어울리는 반쪽을 찾는 중입니다" />
-      </Page>
-    )
-  }
-
   if (!ex && failed) {
     return (
       <Page bg="snow">
+        <DeptBar dept="hr" step="3/5" />
         <EmptyState
           title="통지서가 배송 중 분실되었습니다"
           sub="산타 인사팀이 썰매 뒤편을 수색했으나 발견하지 못했습니다. 다시 한 번 찾아보겠습니다."
@@ -101,6 +95,7 @@ export default function Share({ token }: { token: string }) {
   if (!ex) {
     return (
       <Page bg="snow">
+        <DeptBar dept="hr" step="3/5" />
         <Wait message="통지서를 불러오는 중입니다" />
       </Page>
     )
@@ -108,6 +103,7 @@ export default function Share({ token }: { token: string }) {
 
   return (
     <Page bg="snow">
+      <DeptBar dept="hr" step="3/5" />
       <div className="a2-body">
         <Head
           eyebrow="STEP 3. 제보 완료"
@@ -142,16 +138,17 @@ export default function Share({ token }: { token: string }) {
         </Pop>
 
         <Pop i={5}>
-          <div className="a2-wait">
-            <Dots />
-            <strong>{friend}님의 반쪽을 기다리는 중</strong>
-            <span>답례하면 자동으로 선물이 완성됩니다</span>
-          </div>
+          <Tracker item={track} friend={friend} />
+        </Pop>
+        <Pop i={6}>
+          <p className="sd-next-note">
+            친구가 답례하면 '내 제보 현황'에서 합체 결과를 볼 수 있습니다. 기다리는 동안 다음 단계로 이동해 주십시오.
+          </p>
         </Pop>
       </div>
       <BottomCTA>
-        <Button full variant="outline" color="green" onClick={goHq}>
-          기다리지 않고 산타 본부와 먼저 교환
+        <Button full color="red" onClick={() => navigate('/donate')}>
+          다음
         </Button>
       </BottomCTA>
     </Page>
