@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../lib/api'
 import { navigate } from '../../lib/router'
+import { paths } from '../../lib/routes'
 import { getSanta, setLastToken, setPendingToken } from '../../lib/session'
 import type { GiftType } from '../../lib/types'
 import { BottomCTA, Button, DeptBar, Page, TextField, toast } from '../../components/ui'
@@ -16,7 +17,7 @@ export default function Reply({ token }: { token: string }) {
   useEffect(() => {
     if (!santa) {
       setPendingToken(token)
-      navigate('/', true)
+      navigate(paths.home, true)
     }
   }, [santa, token])
 
@@ -31,7 +32,7 @@ export default function Reply({ token }: { token: string }) {
       await api.reply(token, { santaId: santa.id, giftId: gift.id, counterTip: tip.trim() || undefined })
       setPendingToken(null)
       setLastToken(token)
-      navigate(`/merged/${token}`)
+      navigate(paths.merged(token), true)
     } catch (e) {
       toast(errMsg(e))
       setBusy(false)

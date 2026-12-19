@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../../lib/api'
 import { getSanta, setSanta } from '../../lib/session'
 import { navigate } from '../../lib/router'
+import { paths } from '../../lib/routes'
 import { Page, Button, BottomCTA, toast, DeptBar } from '../../components/ui'
 import { Stamp } from '../../components/motion'
 import { SantaMascot } from '../../components/art'
@@ -31,7 +32,7 @@ export default function Donate() {
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    if (!santa) navigate('/', true)
+    if (!santa) navigate(paths.home, true)
   }, [santa])
 
   if (!santa) return null
@@ -40,8 +41,8 @@ export default function Donate() {
     setLoading(true)
     try {
       const s = await api.promote(santa.id)
-      setSanta(s)
-      navigate('/promotion')
+      setSanta({ ...s, promoted: true })
+      navigate(paths.promotion, true)
     } catch (e) {
       toast(e instanceof Error ? e.message : '발령 처리에 실패했습니다.')
       setLoading(false)

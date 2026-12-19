@@ -2,23 +2,18 @@ import { useCallback, useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { api } from '../../lib/api'
 import { navigate } from '../../lib/router'
+import { paths } from '../../lib/routes'
 import type { Exchange } from '../../lib/types'
 import { BottomCTA, Button, DeptBar, Page } from '../../components/ui'
 import { GiftMerge, NoticeUnfold, Stamp, confettiBurst } from '../../components/motion'
 import { CountUp, EmptyState, Head, Pop, Sparkles, Wait, stripNoticeTitle } from './shared'
 import { HalfGiftArt, PairGiftArt } from '../../components/art'
 
-export default function Merged({ token }: { token: string }) {
+export default function Merged({ token, step }: { token: string; step: 'gift' | 'review' }) {
   const [ex, setEx] = useState<Exchange | null>(null)
   const [failed, setFailed] = useState(false)
   const [merged, setMerged] = useState(false)
   const [tries, setTries] = useState(0)
-  const [step, setStep] = useState<'gift' | 'next'>('gift')
-
-  const goStep = (s: 'gift' | 'next') => {
-    setStep(s)
-    window.scrollTo({ top: 0 })
-  }
 
   useEffect(() => {
     let alive = true
@@ -55,7 +50,7 @@ export default function Merged({ token }: { token: string }) {
             title="아직 반쪽이 도착하지 않았습니다"
             sub="상대의 답례가 접수되면 선물이 완성됩니다. 산타 인사팀이 독촉 중입니다."
             action="통지서 화면으로"
-            onAction={() => navigate(`/share/${token}`)}
+            onAction={() => navigate(paths.share(token))}
           />
         ) : (
           <Wait message="선물을 꺼내는 중입니다" />
@@ -72,7 +67,7 @@ export default function Merged({ token }: { token: string }) {
       ? '북극 우체국 보관 반쪽'
       : toName
 
-  if (step === 'next') return <NextStep onBack={() => goStep('gift')} />
+  if (step === 'review') return <NextStep onBack={() => navigate(paths.merged(token), true)} />
 
   return (
     <Page bg="snow">
@@ -129,10 +124,10 @@ export default function Merged({ token }: { token: string }) {
       {merged ? (
         <BottomCTA>
           <div className="a2-cta">
-            <Button full color="red" onClick={() => goStep('next')}>
+            <Button full color="red" onClick={() => navigate(paths.review(token))}>
               그런데, 인사팀에서 연락이 왔습니다
             </Button>
-            <Button full variant="ghost" color="green" onClick={() => navigate('/gift')}>
+            <Button full variant="ghost" color="green" onClick={() => navigate(paths.gift)}>
               또 다른 솔로 친구 제보
             </Button>
           </div>
@@ -209,7 +204,7 @@ function NextStep({ onBack }: { onBack: () => void }) {
 
       <BottomCTA>
         <div className="a2-cta">
-          <Button full color="red" onClick={() => navigate('/donate')}>
+          <Button full color="red" onClick={() => navigate(paths.donate)}>
             마지막 관문: 인사팀 공지 확인
           </Button>
           <Button full variant="ghost" color="green" onClick={onBack}>

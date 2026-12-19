@@ -5,6 +5,7 @@ import { FadeSlide } from '../../components/motion'
 import { SantaMascot } from '../../components/art'
 import { api } from '../../lib/api'
 import { navigate } from '../../lib/router'
+import { paths } from '../../lib/routes'
 import { getPendingToken, setSanta } from '../../lib/session'
 import type { QA } from '../../lib/types'
 import { Pop, Bob } from './fx'
@@ -33,7 +34,7 @@ export default function Apply() {
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    if (!nickname) navigate('/', true)
+    if (!nickname) navigate(paths.home, true)
   }, [nickname])
 
   if (!nickname) return null
@@ -53,7 +54,7 @@ export default function Apply() {
     try {
       const santa = await api.createSanta(nickname, basics, getPendingToken() ?? undefined)
       setSanta(santa)
-      navigate('/result')
+      navigate(paths.result, true) // 뒤로 가기로 지원서를 다시 내지 않게 한다
     } catch (e) {
       toast(e instanceof Error ? e.message : '서류에 문제가 생겼습니다. 다시 제출해 주십시오.')
       setBusy(false)

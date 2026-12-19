@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { toPng } from 'html-to-image'
 import { getSanta } from '../../lib/session'
 import { navigate } from '../../lib/router'
+import { paths } from '../../lib/routes'
 import { Page, Button, BottomCTA, DeptBar, toast } from '../../components/ui'
 import { Stamp, confettiBurst } from '../../components/motion'
 import { SantaMascot } from '../../components/art'
@@ -44,14 +45,19 @@ export default function Promotion() {
 
   useEffect(() => {
     if (!santa) {
-      navigate('/', true)
+      navigate(paths.home, true)
+      return
+    }
+    // 배달 실적을 보고하기 전에는 발령 공문을 볼 수 없다
+    if (!santa.promoted) {
+      navigate(paths.donate, true)
       return
     }
     const t = setTimeout(() => confettiBurst(), 2300)
     return () => clearTimeout(t)
   }, [santa])
 
-  if (!santa) return null
+  if (!santa?.promoted) return null
 
   const no = `산타인사 제2026-1224-${String(santa.id).padStart(4, '0')}호`
 
@@ -123,7 +129,7 @@ export default function Promotion() {
         </Pop>
       </div>
       <BottomCTA>
-        <Button full onClick={() => navigate('/plaza')}>
+        <Button full onClick={() => navigate(paths.plaza)}>
           산타 광장 가기
         </Button>
       </BottomCTA>

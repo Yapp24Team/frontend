@@ -4,6 +4,7 @@ import { Page, Button, BottomCTA, TextField, DeptBar, toast } from '../../compon
 import { SantaMascot, GiftIcon } from '../../components/art'
 import { api } from '../../lib/api'
 import { navigate } from '../../lib/router'
+import { paths } from '../../lib/routes'
 import { getSanta } from '../../lib/session'
 import { Pop, Bob, Sparkles, CountUp } from './fx'
 import './Landing.css'
@@ -28,7 +29,7 @@ export default function Landing() {
     } catch {
       seen = true
     }
-    if (!seen) navigate('/intro', true)
+    if (!seen) navigate(paths.intro, true)
   }, [])
 
   useEffect(() => {
@@ -54,7 +55,7 @@ export default function Landing() {
       return
     }
     localStorage.setItem('nickname', name)
-    navigate('/apply')
+    navigate(paths.apply)
   }
 
   return (
@@ -115,18 +116,18 @@ export default function Landing() {
           <div className="landing-form">
             {santa && (
               <>
-                <button className="landing-link" onClick={() => navigate('/gift')}>
+                <button className="landing-link" onClick={() => navigate(paths.gift)}>
                   다른 솔로 친구에게 반쪽 보내기
                 </button>
-                <button className="landing-link" onClick={() => navigate('/result')}>
+                <button className="landing-link" onClick={() => navigate(paths.result)}>
                   이미 임명되셨나요? 내 합격 통지서 보기
                 </button>
               </>
             )}
-            <button className="landing-link" onClick={() => navigate('/plaza')}>
+            <button className="landing-link" onClick={() => navigate(paths.plaza)}>
               산타 광장 구경하기
             </button>
-            <button className="landing-link" onClick={() => navigate('/intro')}>
+            <button className="landing-link" onClick={() => navigate(paths.intro)}>
               인트로 다시 보기
             </button>
           </div>

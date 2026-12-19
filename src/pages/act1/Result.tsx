@@ -4,6 +4,7 @@ import { Page, Button, BottomCTA, DeptBar, toast } from '../../components/ui'
 import { Stamp, confettiBurst } from '../../components/motion'
 import { SantaMascot } from '../../components/art'
 import { navigate } from '../../lib/router'
+import { paths } from '../../lib/routes'
 import { getPendingToken, getSanta } from '../../lib/session'
 import { toPng } from 'html-to-image'
 import { Pop, Bob, Sparkles, CountUp } from './fx'
@@ -15,11 +16,11 @@ export default function Result() {
 
   useEffect(() => {
     if (!santa) {
-      navigate('/', true)
+      navigate(paths.home, true)
       return
     }
     if (!report) {
-      navigate('/', true)
+      navigate(paths.home, true)
       return
     }
     const t = setTimeout(() => confettiBurst(), 2500)
@@ -27,18 +28,19 @@ export default function Result() {
   }, [santa, report])
 
   const token = getPendingToken()
-  const go = () => navigate(token ? `/x/${token}/reply` : '/gift')
+  const nextPath = token ? paths.reply(token) : paths.gift
+  const go = () => navigate(nextPath)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Enter' || e.isComposing || e.repeat) return
       if ((e.target as HTMLElement | null)?.tagName === 'BUTTON') return
       e.preventDefault()
-      navigate(token ? `/x/${token}/reply` : '/gift')
+      navigate(nextPath)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [token])
+  }, [nextPath])
 
   const cardRef = useRef<HTMLElement>(null)
   const [saving, setSaving] = useState(false)

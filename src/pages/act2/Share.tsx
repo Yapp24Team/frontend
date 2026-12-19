@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../../lib/api'
 import { navigate, shareUrl } from '../../lib/router'
+import { paths } from '../../lib/routes'
 import { getGift, getSanta, setLastToken } from '../../lib/session'
 import type { Exchange, TrackedExchange } from '../../lib/types'
 import { BottomCTA, Button, DeptBar, Page, toast } from '../../components/ui'
@@ -27,7 +28,7 @@ export default function Share({ token }: { token: string }) {
       goneRef.current = true
       setLastToken(token)
       toast(`${name} 님의 반쪽이 도착했습니다`)
-      navigate(`/merged/${token}`, true)
+      navigate(paths.merged(token), true)
     }
     const load = async () => {
       try {
@@ -147,7 +148,7 @@ export default function Share({ token }: { token: string }) {
         </Pop>
       </div>
       <BottomCTA>
-        <Button full color="red" onClick={() => navigate('/donate')}>
+        <Button full color="red" onClick={() => navigate(paths.donate)}>
           다음
         </Button>
       </BottomCTA>

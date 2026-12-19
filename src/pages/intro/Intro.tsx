@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Snow } from '../../components/motion'
 import { navigate } from '../../lib/router'
+import { paths } from '../../lib/routes'
 import './intro.css'
 
 // 프롤로그: 산타를 구하라
@@ -257,7 +258,7 @@ export default function Intro() {
     } catch {
       /* 저장 실패는 무시 */
     }
-    navigate('/')
+    navigate(paths.home, true)
   }
 
   // 글이 나오는 중에 누르면 끝까지 보여주고, 다 나온 뒤 누르면 다음 대사로

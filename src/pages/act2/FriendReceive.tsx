@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../lib/api'
 import { giftTypeFromUrl, navigate } from '../../lib/router'
+import { paths } from '../../lib/routes'
 import { getSanta, setLastToken, setPendingToken } from '../../lib/session'
 import type { Exchange } from '../../lib/types'
 import { BottomCTA, Button, DeptBar, Page } from '../../components/ui'
@@ -30,7 +31,7 @@ export default function FriendReceive({ token }: { token: string }) {
         if (!alive) return
         if (santa && e.fromSanta.id === santa.id) {
           setLastToken(token)
-          navigate(`/share/${token}`, true)
+          navigate(paths.share(token), true)
           return
         }
         setFailed(false)
@@ -100,7 +101,7 @@ export default function FriendReceive({ token }: { token: string }) {
             color="red"
             onClick={() => {
               setLastToken(token)
-              navigate(`/merged/${token}`)
+              navigate(paths.merged(token))
             }}
           >
             완성 선물 보러 가기
@@ -114,9 +115,9 @@ export default function FriendReceive({ token }: { token: string }) {
     if (!santa) {
       // 지원을 마치면 이 교환으로 돌아와 답례한다. 진입 화면(인트로 스토리)부터 시작
       setPendingToken(token)
-      navigate('/intro')
+      navigate(paths.intro)
     } else {
-      navigate(`/x/${token}/reply`)
+      navigate(paths.reply(token))
     }
   }
 

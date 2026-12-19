@@ -1,9 +1,11 @@
+import { useEffect, type ReactElement } from 'react'
 import { MotionConfig } from 'motion/react'
-import { match, usePath } from './lib/router'
+import { match, navigate, usePath } from './lib/router'
+import { legacyPaths, paths } from './lib/routes'
+import Intro from './pages/intro/Intro'
 import Landing from './pages/act1/Landing'
 import Apply from './pages/act1/Apply'
 import Result from './pages/act1/Result'
-import Intro from './pages/intro/Intro'
 import GiftPage from './pages/act2/GiftPage'
 import Share from './pages/act2/Share'
 import FriendReceive from './pages/act2/FriendReceive'
@@ -13,24 +15,35 @@ import Donate from './pages/act3/Donate'
 import Promotion from './pages/act3/Promotion'
 import TreePage from './pages/act3/TreePage'
 
+// 서비스 흐름 순서 (흐름 설명은 lib/routes.ts)
+const ROUTES: [pattern: string, render: (p: Record<string, string>) => ReactElement][] = [
+  [paths.intro, () => <Intro />],
+  [paths.home, () => <Landing />],
+  [paths.apply, () => <Apply />],
+  [paths.result, () => <Result />],
+  [paths.gift, () => <GiftPage />],
+  [paths.share(':token'), (p) => <Share token={p.token} />],
+  [paths.receive(':token'), (p) => <FriendReceive token={p.token} />],
+  [paths.reply(':token'), (p) => <Reply token={p.token} />],
+  [paths.merged(':token'), (p) => <Merged token={p.token} step="gift" />],
+  [paths.review(':token'), (p) => <Merged token={p.token} step="review" />],
+  [paths.donate, () => <Donate />],
+  [paths.promotion, () => <Promotion />],
+  [paths.plaza, () => <TreePage />],
+]
+
+function Redirect({ to }: { to: string }) {
+  useEffect(() => navigate(to, true), [to])
+  return null
+}
+
 function Route({ path }: { path: string }) {
-  let p: Record<string, string> | null
-  if (path === '/' || path === '') return <Landing />
-  if (match('/apply', path)) return <Apply />
-  if (match('/intro', path)) return <Intro />
-  if (match('/result', path)) return <Result />
-  if (match('/appointment', path)) return <Result />
-  if (match('/gift', path)) return <GiftPage />
-  if (match('/report', path)) return <GiftPage />
-  if ((p = match('/share/:token', path))) return <Share token={p.token} />
-  if ((p = match('/x/:token/reply', path))) return <Reply token={p.token} />
-  if ((p = match('/x/:token', path))) return <FriendReceive token={p.token} />
-  if ((p = match('/merged/:token', path))) return <Merged token={p.token} />
-  if (match('/donate', path)) return <Donate />
-  if (match('/promotion', path)) return <Promotion />
-  if (match('/plaza', path)) return <TreePage />
-  if (match('/tree', path)) return <TreePage />
-  return <Landing />
+  for (const [pattern, render] of ROUTES) {
+    const params = match(pattern, path)
+    if (params) return render(params)
+  }
+  // 예전 주소는 지금 주소로, 없는 주소는 처음으로
+  return <Redirect to={legacyPaths[path.replace(/\/$/, '')] ?? paths.home} />
 }
 
 export default function App() {

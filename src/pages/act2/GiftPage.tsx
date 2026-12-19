@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../lib/api'
 import { navigate } from '../../lib/router'
+import { paths } from '../../lib/routes'
 import { getSanta, setGift, setLastToken } from '../../lib/session'
 import type { GiftType } from '../../lib/types'
 import { BottomCTA, Button, Choice, DeptBar, Page, TextField, toast } from '../../components/ui'
@@ -24,7 +25,7 @@ export default function GiftPage() {
   const [office, setOffice] = useState(false)
 
   useEffect(() => {
-    if (!santa) navigate('/', true)
+    if (!santa) navigate(paths.home, true)
   }, [santa])
 
   if (!santa) return null
@@ -48,7 +49,7 @@ export default function GiftPage() {
       })
       setGift(ex.fromGift)
       setLastToken(ex.token)
-      navigate(`/share/${ex.token}`)
+      navigate(paths.share(ex.token), true)
     } catch (e) {
       toast(errMsg(e))
       setBusy(false)
@@ -82,7 +83,7 @@ export default function GiftPage() {
         }}
         onDone={(ex) => {
           setLastToken(ex.token)
-          navigate(`/merged/${ex.token}`)
+          navigate(paths.merged(ex.token), true)
         }}
         onError={(e) => {
           toast(errMsg(e))
