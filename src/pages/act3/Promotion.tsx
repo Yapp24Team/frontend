@@ -20,6 +20,12 @@ function readStatue(): Statue | null {
 
 const APPROVERS = ['담당', '인사팀장', '산타 본부장']
 
+// 외부 후원처. 제휴 관계 아님 → 이름만 글자로, 로고·사진 금지, "제휴/공식 후원" 표현 금지
+const REAL_DONATIONS = [
+  { emoji: '🎁', title: '아이의 소원 이뤄주기', org: '초록우산 산타원정대', url: 'https://santa.chorogusan.or.kr' },
+  { emoji: '🥛', title: '혼자 계신 어르신 안부 묻기', org: '어르신의 안부를 묻는 우유배달', url: 'https://milk1009.org' },
+]
+
 export default function Promotion() {
   const santa = getSanta()
   const statue = useMemo(readStatue, [])
@@ -80,6 +86,27 @@ export default function Promotion() {
         </Pop>
 
         <Pop delay={2.4}>
+          <section className="promo-real" aria-labelledby="promo-real-title">
+            <h2 className="promo-h2" id="promo-real-title">진짜 산타가 되어볼까요?</h2>
+            <ul className="promo-real-list">
+              {REAL_DONATIONS.map((d) => (
+                <li key={d.url}>
+                  <a className="promo-real-link" href={d.url} target="_blank" rel="noopener noreferrer">
+                    <span className="promo-real-emoji" aria-hidden="true">{d.emoji}</span>
+                    <span className="promo-real-text">
+                      <b>{d.title}</b>
+                      <span>{d.org}</span>
+                    </span>
+                    <span className="promo-real-go" aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="promo-real-note">외부 페이지로 이동합니다. 본 서비스는 위 단체들과 제휴 관계가 아닙니다.</p>
+          </section>
+        </Pop>
+
+        <Pop delay={2.8}>
           <section className="promo-statue">
             <h2 className="promo-h2">나의 동상</h2>
             <StatueFigure tier={statue.tier} size="l" />
@@ -88,7 +115,7 @@ export default function Promotion() {
           </section>
         </Pop>
 
-        <Pop delay={2.8}>
+        <Pop delay={3.2}>
           <section className="promo-share">
             <p className="promo-share-hint">캡처해서 공유하세요</p>
             <div className="promo-card">

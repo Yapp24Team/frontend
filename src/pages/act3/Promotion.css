@@ -103,3 +103,35 @@
 
 .promo-immu { margin: 4px 0 10px; font-size: var(--fs-body2); font-weight: 700; color: var(--green-20); }
 .promo-card-immu { margin: 0; font-size: var(--fs-body2); font-weight: 700; color: var(--gold-45); }
+
+/* 진짜 후원처 (외부 링크) */
+.promo-real {
+  background: var(--white);
+  border: 2px solid var(--red-20);
+  border-radius: var(--radius-m);
+  padding: 20px;
+  text-align: center;
+}
+.promo-real .promo-h2 { color: var(--red-20); }
+.promo-real-list { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.promo-real-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  min-height: 56px;
+  box-sizing: border-box;
+  background: var(--red-100);
+  border: 1px solid var(--red-50);
+  border-radius: var(--radius-s);
+  color: var(--gray-10);
+  text-decoration: none;
+  text-align: left;
+}
+.promo-real-link:active { background: var(--red-60); }
+.promo-real-emoji { font-size: 26px; line-height: 1; }
+.promo-real-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.promo-real-text b { font-size: var(--fs-body1); }
+.promo-real-text span { font-size: var(--fs-body2); color: var(--gray-7); }
+.promo-real-go { font-size: 18px; color: var(--red-20); }
+.promo-real-note { margin: 0; font-size: var(--fs-cap); color: var(--gray-6); line-height: 1.5; }
