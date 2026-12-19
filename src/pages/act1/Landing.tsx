@@ -112,7 +112,6 @@ export default function Landing() {
 
         <Pop i={3}>
           <div className="landing-form">
-            <TextField label="지원자 성함 (닉네임)" value={nickname} onChange={setNickname} maxLength={10} placeholder="예: 이불산타" />
             {santa && (
               <button className="landing-link" onClick={() => navigate('/appointment')}>
                 이미 임명되셨나요? 내 임명장 보기
@@ -128,6 +127,7 @@ export default function Landing() {
         </Pop>
       </div>
       <BottomCTA>
+        <TextField label="지원자 성함 (닉네임)" value={nickname} onChange={setNickname} maxLength={10} placeholder="예: 이불산타" />
         <Button full color="red" onClick={apply}>
           지원하기
         </Button>

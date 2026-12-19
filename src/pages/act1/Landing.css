@@ -2,7 +2,8 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 8px 0 24px;
+  /* 하단 고정 영역(닉네임 + 지원하기)에 가려지지 않게 */
+  padding: 8px 0 140px;
   font-family: var(--font-body);
 }
 
@@ -129,4 +130,10 @@
   color: var(--gold-60);
   text-decoration: underline;
   cursor: pointer;
+}
+
+/* 하단 고정 영역에 닉네임 입력칸이 들어가므로, 라벨 뒤 배경을 빨리 채워 포스터 글자와 겹치지 않게 */
+.ui-cta__inner:has(.ui-field) {
+  padding-top: 28px;
+  background: linear-gradient(180deg, transparent 0, var(--cta-bg, var(--green-5)) 24px);
 }
