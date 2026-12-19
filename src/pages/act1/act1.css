@@ -54,7 +54,8 @@
   font-family: inherit;
   font-size: 16px; /* 이보다 작으면 iOS 가 입력할 때 화면을 확대한다 */
 }
-.iv-name::placeholder, .iv-name:focus, 
+.iv-name::placeholder { color: var(--muted); }
+.iv-name:focus { border-color: var(--accent); outline: none; }
 .iv-head { position: absolute; z-index: 2; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; height: calc(59 * var(--v)); padding: 0 52px; background: #4c2827; color: var(--gold-60); font-size: calc(20 * var(--t)); }
 .iv-head b { color: var(--cream); font-weight: 400; }
 .iv .sc-corner { align-items: center; height: calc(59 * var(--v)); top: 0; }

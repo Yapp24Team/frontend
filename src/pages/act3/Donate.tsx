@@ -3,6 +3,7 @@ import { Btn, Cta, Notice, Pic, Scene, Txt, usePreload } from '../../components/
 import { navigate } from '../../lib/router'
 import { paths } from '../../lib/routes'
 import { getSanta } from '../../lib/session'
+import GiftShop from './GiftShop'
 import { useProgress } from './progress'
 import './act3.css'
 
@@ -10,17 +11,21 @@ import './act3.css'
 const PLACES = [
   { title: '어린이에게 선물', desc: '따뜻한 연말을 선물해요', icon: 'certificate', org: '초록우산 산타원정대', url: 'https://santa.chorogusan.or.kr' },
   { title: '보호 동물에게 선물', desc: '따뜻한 겨울을 함께해요', icon: 'ribbon', org: '동물자유연대', url: 'https://www.animals.or.kr' },
+  { title: '물품으로 직접 배달하기', desc: '쇼핑몰에서 사서 보내고 인증해요', icon: 'gift', org: '', url: '' }, // GiftShop 으로 간다
 ]
 
 /** UI-23 후원 선택 */
 export default function Donate() {
-  const ok = !!getSanta()
+  const santa = getSanta()
+  const ok = !!santa
   const [pick, setPick] = useState(0)
+  const [shop, setShop] = useState(false)
   useProgress(ok ? paths.donate : null)
   useEffect(() => {
     if (!ok) navigate(paths.recruit, true)
   }, [ok])
-  if (!ok) return null
+  if (!santa) return null
+  if (shop) return <GiftShop santa={santa} onBack={() => setShop(false)} />
   const place = PLACES[pick]
   return (
     <Scene kind="gift">
@@ -28,13 +33,13 @@ export default function Donate() {
       <Txt as="h1" size={25} mt={31} tone="plum">
         진짜 선물을 전할 시간
       </Txt>
-      <Pic src="/pixel/prop/gift.webp" w={125} h={120} mt={38} />
-      <Txt size={14} mt={37} tone="plum">
+      <Pic src="/pixel/prop/gift.webp" w={125} h={120} mt={24} />
+      <Txt size={14} mt={20} tone="plum">
         마음에 드는 후원 대상을 선택하세요.
       </Txt>
       <div className="a3-places" role="radiogroup" aria-label="후원 대상">
         {PLACES.map((p, i) => (
-          <button key={p.url} type="button" role="radio" aria-checked={i === pick} onClick={() => setPick(i)}>
+          <button key={p.title} type="button" role="radio" aria-checked={i === pick} onClick={() => setPick(i)}>
             <img src={`/pixel/prop/${p.icon}.webp`} alt="" draggable={false} />
             <span>
               <b>{p.title}</b>
@@ -43,13 +48,19 @@ export default function Donate() {
           </button>
         ))}
       </div>
-      <Txt size={12} mt={34} tone="plum">
-        {`${place.org} 페이지가 새 창으로 열립니다.\n솔로의 조건과 제휴 관계가 아닙니다.`}
+      <Txt size={12} mt={16} tone="plum">
+        {place.url
+          ? `${place.org} 페이지가 새 창으로 열립니다.\n솔로의 조건과 제휴 관계가 아닙니다.`
+          : '시연용 가상 단체로 진행합니다.\n실제로 주문하지 마세요.'}
       </Txt>
       <Cta>
-        <Btn href={place.url} onClick={() => navigate(paths.thanks)}>
-          후원처 확인하기
-        </Btn>
+        {place.url ? (
+          <Btn href={place.url} onClick={() => navigate(paths.thanks)}>
+            후원처 확인하기
+          </Btn>
+        ) : (
+          <Btn onClick={() => setShop(true)}>물품 고르러 가기</Btn>
+        )}
       </Cta>
     </Scene>
   )

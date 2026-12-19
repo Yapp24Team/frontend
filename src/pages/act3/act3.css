@@ -5,12 +5,12 @@
 .a3-cert small { margin-top: calc(6 * var(--v)); font-size: calc(12 * var(--v)); }
 
 /* UI-23 후원 대상 */
-.a3-places { display: grid; gap: calc(16 * var(--v)); width: 100%; margin-top: calc(35 * var(--v)); }
+.a3-places { display: grid; gap: calc(10 * var(--v)); width: 100%; margin-top: calc(18 * var(--v)); }
 .a3-places button {
   display: flex;
   align-items: center;
   gap: calc(14 * var(--v));
-  min-height: calc(88 * var(--v));
+  min-height: calc(80 * var(--v));
   padding: 0 calc(15 * var(--v));
   border: 1.5px solid transparent;
   border-radius: calc(16 * var(--v));
