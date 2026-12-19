@@ -7,11 +7,39 @@
 @keyframes in-fade { from { opacity: 0; } }
 
 .in-logo { position: absolute; left: 50%; top: calc(28 * var(--v)); width: calc(330 * var(--v)); transform: translateX(-50%); }
-.in-sick { position: absolute; left: calc(50% - 99 * var(--v)); bottom: calc(104 * var(--u)); }
-.in-wake { position: absolute; left: calc(50% - 142 * var(--v)); bottom: calc(98 * var(--u)); }
-.in-patient { position: absolute; left: calc(51 * var(--u)); bottom: calc(144 * var(--u)); width: calc(141 * var(--v)); }
-.in-elf { position: absolute; right: calc(62 * var(--u)); bottom: calc(172 * var(--u)); width: calc(109 * var(--v)); animation: in-elf 0.4s ease-out; }
+/* 앓는 산타는 베개에 기대고 손이 이불 윗단에 걸리는 자리에 둔다 */
+.in-sick { position: absolute; left: calc(50% - 99 * var(--v)); bottom: calc(162 * var(--u)); }
+.in-wake { position: absolute; left: calc(50% - 142 * var(--v)); bottom: calc(150 * var(--u)); }
+.in-patient { position: absolute; left: calc(50% - 84 * var(--v)); bottom: calc(184 * var(--u)); }
+.in-elf { position: absolute; right: calc(8 * var(--u)); bottom: calc(42 * var(--u)); width: calc(118 * var(--v)); animation: in-elf 0.4s ease-out, in-talk 0.3s ease-in-out 0.5s 5; }
 @keyframes in-elf { from { transform: translateX(60px); opacity: 0; } }
+@keyframes in-talk { 50% { transform: translateY(-3px) rotate(-1.5deg); } }
+
+/* 말풍선: 엘프가 먼저 말하고 산타가 답한다 */
+.in-say {
+  position: absolute;
+  margin: 0;
+  padding: calc(8 * var(--t)) calc(13 * var(--t));
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: calc(15 * var(--t));
+  line-height: 1.35;
+  text-align: left;
+  white-space: pre;
+  animation: in-say 0.35s cubic-bezier(0.34, 1.5, 0.64, 1) both;
+}
+.in-say b { display: block; color: var(--accent); font-size: calc(12 * var(--t)); font-weight: 400; }
+.in-say::after { content: ''; position: absolute; width: 10px; height: 10px; border: solid var(--ink); border-width: 0 2px 2px 0; background: inherit; }
+.in-say--elf { right: calc(8 * var(--u) + 126 * var(--v)); bottom: calc(42 * var(--u) + 66 * var(--v)); transform-origin: 100% 60%; animation-delay: 0.5s; }
+.in-say--elf::after { right: -7px; top: 55%; transform: rotate(-45deg); }
+.in-say--santa { left: calc(50% - 30 * var(--v)); bottom: calc(210 * var(--u) + 136 * var(--v)); transform-origin: 20% 100%; animation-delay: 2.1s; }
+.in-say--santa::after { left: 22px; bottom: -7px; transform: rotate(45deg); }
+/* 얼음주머니가 머리 위로 날아가서 외침은 발밑 이불 위에 둔다 */
+.in-say--shout { left: 50%; bottom: calc(98 * var(--u)); translate: -50%; transform-origin: 50% 0; font-size: calc(17 * var(--t)); animation-delay: 0.5s; }
+.in-say--shout::after { left: calc(50% - 6px); top: -7px; transform: rotate(-135deg); }
+@keyframes in-say { from { opacity: 0; transform: scale(0.6); } }
 
 .in-card { position: absolute; left: calc(50% - 151 * var(--v)); top: calc(105 * var(--v)); width: calc(302 * var(--v)); }
 .in-card img { width: 100%; }

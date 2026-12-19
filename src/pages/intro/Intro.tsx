@@ -8,8 +8,8 @@ import './intro.css'
 const PAGES = [
   { title: '산타가 쓰러졌다', text: '크리스마스 이브 아침, 북극.\n산타의 체온은 무려 39.9℃.' },
   { title: '급성 염장 증후군', text: '작년 이브, 커플 가정만 1,224곳.\n올해 커플을 보면 바로 재발합니다.' },
-  { title: '올해 배달 금지', text: '엘프 의사: 지금 배달하시면 재발합니다.\n산타: 그럼 선물은 누가…?' },
-  { title: '솔로를 찾아라!', text: '커플을 봐도 멀쩡한 자만이\n올해의 산타가 될 수 있다.' },
+  { title: '올해 배달 금지', text: '엘프 의사의 진단은 단호했다.\n배달할 선물은 아직 산더미인데…' },
+  { title: '솔로를 찾아라!', text: '산타가 마지막으로 내린 지시였다.' },
 ]
 
 function Cast({ page }: { page: number }) {
@@ -31,16 +31,32 @@ function Cast({ page }: { page: number }) {
   if (page === 2)
     return (
       <>
-        <img className="in-patient" src="/pixel/char/santa-sick.webp" alt="침대에 누운 산타" draggable={false} />
+        <Gif className="in-patient" name="santa-thermo" size={176} alt="침대에 누운 산타" />
         <img className="in-elf" src="/pixel/char/elf-doctor.webp" alt="차트를 든 엘프 의사" draggable={false} />
+        <p className="in-say in-say--elf">
+          <b>엘프 의사</b>
+          {'올해 배달은 금지입니다.\n커플을 보시면… 재발합니다.'}
+        </p>
+        <p className="in-say in-say--santa">
+          <b>산타</b>
+          그럼 선물은… 누가…?
+        </p>
       </>
     )
-  return <Gif className="in-wake" name="santa-wakeup" size={284} alt="얼음주머니를 날리며 벌떡 일어난 산타" />
+  return (
+    <>
+      <Gif className="in-wake" name="santa-wakeup" size={284} alt="얼음주머니를 날리며 벌떡 일어난 산타" />
+      <p className="in-say in-say--shout">
+        <b>산타</b>
+        커플을 봐도 멀쩡한 자를 찾아라!
+      </p>
+    </>
+  )
 }
 
 export default function Intro() {
   const [page, setPage] = useState(0)
-  usePreload('bg/bedroom.webp', 'bg/interview.webp', 'gif/santa-wakeup.gif', 'card/diagnosis.webp', 'char/elf-doctor.webp', 'char/santa-sick.webp', 'char/santa-clipboard.webp')
+  usePreload('bg/bedroom.webp', 'bg/interview.webp', 'gif/santa-wakeup.gif', 'card/diagnosis.webp', 'char/elf-doctor.webp', 'char/santa-clipboard.webp')
 
   const next = () => {
     if (page < PAGES.length - 1) return setPage(page + 1)
