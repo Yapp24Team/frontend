@@ -1,0 +1,25 @@
+.fx-float { animation: fx-float 2.8s ease-in-out infinite; display: flex; justify-content: center; }
+@keyframes fx-float {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-6px) rotate(1.5deg); }
+}
+
+.fx-sparkles { position: absolute; inset: 0; pointer-events: none; }
+.fx-spark {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: var(--gold-45);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+  animation: fx-twinkle 2s ease-in-out infinite;
+}
+@keyframes fx-twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1) rotate(45deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-float, .fx-spark { animation: none; }
+  .fx-spark { opacity: 0.8; }
+}

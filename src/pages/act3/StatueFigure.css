@@ -1,0 +1,18 @@
+.statue {
+  display: flex;
+  justify-content: center;
+  transform-origin: 50% 100%;
+  animation: statue-idle 3.2s ease-in-out infinite;
+}
+.statue-s { animation-duration: 3.8s; }
+.statue-gold { animation-name: statue-idle, statue-shine; animation-duration: 3.2s, 2.4s; animation-iteration-count: infinite; }
+@keyframes statue-idle {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.03, 0.97); }
+}
+@keyframes statue-shine {
+  50% { filter: brightness(1.2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .statue { animation: none; }
+}

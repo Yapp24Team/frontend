@@ -1,0 +1,131 @@
+.apply {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 0 24px;
+  font-family: var(--font-body);
+}
+
+.apply-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.apply-doc {
+  font-family: var(--font-brand);
+  font-size: var(--fs-sub1);
+  color: var(--green-20);
+}
+
+.apply-step {
+  font-size: var(--fs-body2);
+  font-weight: 700;
+  color: var(--red-20);
+}
+
+.apply-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--gray-2);
+  overflow: hidden;
+}
+
+.apply-bar-fill {
+  height: 100%;
+  background: var(--red-20);
+  transform-origin: left center;
+}
+
+.apply-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 80dvh;
+}
+
+.apply-loading .ui-loading {
+  min-height: 0;
+  padding-top: 8px;
+}
+
+.apply-guide {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.apply-bubble {
+  position: relative;
+  flex: 1;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-m);
+  background: var(--green-100);
+  border: 1px solid var(--green-80);
+  color: var(--green-5);
+  font-size: var(--fs-body2);
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.apply-meta {
+  display: flex;
+  margin: 0;
+  border: 1px solid var(--gray-4);
+  background: var(--gold-105);
+}
+
+.apply-meta > div {
+  flex: 1;
+  padding: 10px 12px;
+}
+
+.apply-meta > div + div {
+  border-left: 1px solid var(--gray-4);
+}
+
+.apply-meta dt {
+  font-size: var(--fs-cap);
+  color: var(--gray-6);
+}
+
+.apply-meta dd {
+  margin: 2px 0 0;
+  font-size: var(--fs-body1);
+  font-weight: 700;
+  color: var(--gray-10);
+}
+
+.apply-q {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 16px;
+  background: var(--gold-105);
+  border: 1px solid var(--gray-4);
+  border-left: 4px solid var(--red-20);
+}
+
+.apply-no {
+  margin: 0;
+  font-size: var(--fs-btn);
+  font-weight: 700;
+  color: var(--red-20);
+}
+
+.apply-text {
+  margin: 0;
+  font-size: var(--fs-sub2);
+  line-height: 1.5;
+  color: var(--gray-10);
+}
+
+.apply-follow {
+  border-left-color: var(--green-20);
+}
+
+.apply-stamp {
+  align-self: flex-start;
+}

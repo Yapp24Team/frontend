@@ -1,0 +1,226 @@
+.intro {
+  position: relative;
+  min-height: 100dvh;
+  background: var(--green-5);
+  color: var(--white);
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.intro-inner {
+  position: relative;
+  z-index: 1;
+  max-width: var(--max-w);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 64px var(--gutter) calc(20px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.intro-skip {
+  position: absolute;
+  z-index: 3;
+  top: calc(12px + env(safe-area-inset-top));
+  right: 14px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 2px solid var(--gold-45);
+  background: var(--green-10);
+  color: var(--gold-45);
+  font-family: var(--font-brand);
+  font-size: var(--fs-btn);
+  box-shadow: 0 3px 0 var(--green-5);
+  cursor: pointer;
+}
+.intro-skip:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.intro-frame {
+  border: 4px solid var(--gold-45);
+  box-shadow: 0 0 0 4px var(--green-10), 0 8px 0 4px var(--green-10);
+  background: var(--green-10);
+}
+
+.intro-scene {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+.intro-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.intro-temp {
+  position: absolute;
+  left: 7%;
+  top: 14%;
+  padding: 4px 10px;
+  background: var(--white);
+  border: 3px solid var(--red-20);
+  box-shadow: 3px 3px 0 var(--red-10);
+  font-family: var(--font-brand);
+  font-size: 7cqw;
+  color: var(--red-20);
+}
+.intro-temp span {
+  display: block;
+}
+
+.intro-stamp {
+  position: absolute;
+  left: 40%;
+  top: 64%;
+  pointer-events: none;
+}
+
+.intro-notice-title {
+  position: absolute;
+  left: 25%;
+  width: 50%;
+  top: 12.5%;
+  height: 12.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-brand);
+  font-size: 4.6cqw;
+  color: var(--white);
+  pointer-events: none;
+}
+
+.intro-caption {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 150px;
+  padding: 14px 14px 16px;
+  background: var(--gold-105);
+  border: 4px solid var(--gold-45);
+  box-shadow: 0 4px 0 var(--gold-30);
+  color: var(--gray-10);
+  font-size: var(--fs-body2);
+  line-height: 1.5;
+}
+
+.intro-line {
+  margin: 0;
+  animation: intro-pop 0.28s ease-out;
+}
+.intro-line--title {
+  font-family: var(--font-brand);
+  font-size: var(--fs-sub1);
+  color: var(--red-20);
+}
+.intro-line--hot {
+  font-family: var(--font-brand);
+  font-size: var(--fs-sub1);
+  color: var(--red-20);
+  animation: intro-pop 0.28s ease-out, intro-blink 0.8s steps(2) infinite 0.4s;
+}
+
+.intro-say {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  animation: intro-pop 0.3s ease-out;
+}
+.intro-say__who {
+  flex: none;
+  padding: 2px 6px;
+  font-family: var(--font-brand);
+  font-size: var(--fs-cap);
+  color: var(--white);
+  background: var(--red-20);
+  margin-top: 6px;
+}
+.intro-say--elf .intro-say__who {
+  background: var(--green-20);
+}
+.intro-say__bubble {
+  position: relative;
+  padding: 6px 10px;
+  background: var(--white);
+  border: 2px solid var(--gray-10);
+  border-radius: var(--radius-s);
+  box-shadow: 2px 2px 0 var(--gray-3);
+}
+.intro-say--elf .intro-say__bubble {
+  background: var(--green-100);
+}
+
+.intro-caret {
+  display: inline-block;
+  width: 7px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--gray-10);
+  animation: intro-blink 0.5s steps(2) infinite;
+}
+
+.intro-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+}
+.intro-hint {
+  font-family: var(--font-brand);
+  font-size: var(--fs-btn);
+  color: var(--gold-45);
+}
+.intro-dots {
+  display: flex;
+  gap: 10px;
+}
+.intro-dot {
+  width: 12px;
+  height: 12px;
+  background: var(--green-20);
+  border: 2px solid var(--green-80);
+}
+.intro-dot.is-done {
+  background: var(--green-80);
+}
+.intro-dot.is-on {
+  background: var(--red-20);
+  border-color: var(--gold-45);
+}
+
+@keyframes intro-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes intro-blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-line,
+  .intro-say,
+  .intro-caret {
+    animation: none;
+  }
+}

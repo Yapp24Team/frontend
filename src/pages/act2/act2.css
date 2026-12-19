@@ -1,0 +1,565 @@
+.a2-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px 0 24px;
+  font-family: var(--font-body);
+  color: var(--white);
+}
+
+.a2-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.a2-head-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.a2-eyebrow {
+  padding: 3px 10px;
+  border-radius: var(--radius-l);
+  background: var(--gold-45);
+  font-family: var(--font-brand);
+  font-size: var(--fs-cap);
+  color: var(--gray-10);
+  letter-spacing: 0.04em;
+}
+
+.a2-title {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: var(--fs-title4);
+  line-height: 1.3;
+  color: var(--gold-60);
+  word-break: keep-all;
+  text-shadow: 0 2px 0 var(--green-5);
+}
+
+.a2-title--center,
+.a2-sub--center {
+  text-align: center;
+}
+
+.a2-sub {
+  margin: 8px 0 0;
+  font-size: var(--fs-body2);
+  line-height: 1.5;
+  color: var(--green-80);
+  word-break: keep-all;
+}
+
+.a2-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.a2-chip {
+  min-height: var(--touch);
+  padding: 0 14px;
+  border: 1px solid var(--green-50);
+  border-radius: var(--radius-l);
+  background: var(--green-100);
+  color: var(--green-10);
+  font-family: var(--font-body);
+  font-size: var(--fs-btn);
+  cursor: pointer;
+}
+
+.a2-chip {
+  transition: transform 0.12s ease;
+}
+
+.a2-chip:active {
+  background: var(--green-80);
+  transform: scale(0.94, 0.88);
+}
+
+.a2-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.a2-label {
+  font-size: var(--fs-body2);
+  font-weight: 600;
+  color: var(--white);
+}
+
+.a2-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+/* 선물 카드 */
+.a2-gift {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border: 2px solid var(--green-20);
+  border-radius: var(--radius-l);
+  background: var(--gold-105);
+  box-shadow: 0 6px 0 var(--green-80);
+  overflow: hidden;
+  color: var(--gray-10);
+}
+
+.a2-gift[data-rarity='희귀'] {
+  border-color: var(--gold-30);
+  box-shadow: 0 6px 0 var(--gold-80);
+}
+
+.a2-gift[data-rarity='전설'] {
+  border-color: var(--red-20);
+  box-shadow: 0 6px 0 var(--red-50);
+  background: var(--red-100);
+}
+
+.a2-badge {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: var(--radius-s);
+  font-family: var(--font-brand);
+  font-size: var(--fs-cap);
+  color: var(--white);
+  background: var(--green-20);
+}
+
+.a2-gift[data-rarity='희귀'] .a2-badge {
+  background: var(--gold-30);
+  color: var(--gray-10);
+}
+
+.a2-gift[data-rarity='전설'] .a2-badge {
+  background: var(--red-20);
+}
+
+.a2-gift-name {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: var(--fs-title4);
+  line-height: 1.3;
+  color: var(--gray-10);
+}
+
+.a2-gift-desc {
+  margin: 0;
+  font-size: var(--fs-body2);
+  line-height: 1.5;
+  color: var(--gray-8);
+}
+
+.a2-gift-story {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--gray-3);
+  font-size: var(--fs-btn);
+  line-height: 1.5;
+  color: var(--gray-6);
+}
+
+.a2-gift-owner {
+  font-size: var(--fs-cap);
+  color: var(--green-20);
+}
+
+/* 통지서 본문 */
+.a2-notice {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: var(--font-body);
+  font-size: var(--fs-body2);
+  line-height: 1.7;
+  color: var(--gray-10);
+}
+
+.a2-notice-wrap {
+  background: var(--gold-105);
+  border: 1px solid var(--gold-60);
+  border-radius: var(--radius-m);
+  padding: 16px;
+}
+
+/* 선물 카드 상단 */
+.a2-gift-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.a2-gift-icon {
+  display: inline-flex;
+}
+
+/* 마스코트 모션 (transform 만) */
+.a2-idle {
+  display: inline-flex;
+  flex: none;
+  transform-origin: 50% 100%;
+  animation: a2-idle 3.2s ease-in-out infinite;
+}
+
+.a2-hop {
+  display: inline-flex;
+  transform-origin: 50% 100%;
+  animation: a2-hop 0.9s cubic-bezier(0.3, 0, 0.3, 1) infinite;
+}
+
+@keyframes a2-idle {
+  0%,
+  100% {
+    transform: rotate(-3deg) translateY(0);
+  }
+  50% {
+    transform: rotate(3deg) translateY(-3px);
+  }
+}
+
+@keyframes a2-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.12, 0.86);
+  }
+  35% {
+    transform: translateY(-22px) scale(0.9, 1.12);
+  }
+  60% {
+    transform: translateY(-22px) scale(0.92, 1.1);
+  }
+}
+
+/* 반짝이 */
+.a2-spark {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: var(--gold-45);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+  pointer-events: none;
+  animation: a2-spark 2.2s ease-in-out infinite;
+}
+
+@keyframes a2-spark {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2) rotate(45deg);
+  }
+}
+
+.a2-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.a2-wait-screen {
+  flex-direction: column;
+  gap: 0;
+}
+
+.a2-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px;
+}
+
+.a2-ex-chip-label {
+  font-size: var(--fs-cap);
+  color: var(--green-80);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .a2-idle,
+  .a2-hop,
+  .a2-spark {
+    animation: none;
+  }
+}
+
+/* 대기 영역 */
+.a2-wait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px;
+  border: 1px dashed var(--green-30);
+  border-radius: var(--radius-l);
+  background: var(--green-100);
+  text-align: center;
+  color: var(--green-10);
+}
+
+.a2-wait strong {
+  font-family: var(--font-brand);
+  font-size: var(--fs-sub2);
+}
+
+.a2-wait span {
+  font-size: var(--fs-btn);
+  color: var(--green-20);
+}
+
+.a2-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.a2-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green-20);
+  animation: a2-blink 1.2s infinite ease-in-out;
+}
+
+.a2-dots i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.a2-dots i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes a2-blink {
+  0%,
+  80%,
+  100% {
+    opacity: 0.2;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+/* 완성 선물 */
+.a2-final {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 28px 20px;
+  border: 3px solid var(--gold-45);
+  border-radius: var(--radius-l);
+  background: var(--gold-105);
+  box-shadow: 0 8px 0 var(--gold-80);
+  text-align: center;
+}
+
+.a2-final-label {
+  font-family: var(--font-brand);
+  font-size: var(--fs-btn);
+  color: var(--red-20);
+}
+
+.a2-final-name {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: var(--fs-title3);
+  line-height: 1.3;
+  color: var(--red-20);
+}
+
+.a2-final-story {
+  margin: 0;
+  font-size: var(--fs-body1);
+  line-height: 1.7;
+  color: var(--gray-9);
+}
+
+.a2-codenames {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: var(--fs-btn);
+  color: var(--green-10);
+}
+
+.a2-codenames b {
+  padding: 4px 10px;
+  border-radius: var(--radius-s);
+  background: var(--green-100);
+  font-weight: 600;
+}
+
+.a2-next {
+  margin: 0;
+  padding: 16px;
+  border-radius: var(--radius-m);
+  background: var(--red-60);
+  color: var(--red-10);
+  font-family: var(--font-brand);
+  font-size: var(--fs-sub3);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.a2-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60dvh;
+}
+
+.a2-cta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.a2-match {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: var(--fs-btn);
+  color: var(--gray-7);
+}
+
+.a2-match b {
+  font-family: var(--font-brand);
+  font-size: var(--fs-title3);
+  color: var(--green-20);
+}
+
+.a2-pair {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.a2-notice-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.a2-link {
+  padding: 12px 14px;
+  border: 1px dashed var(--gold-60);
+  border-radius: var(--radius-m);
+  background: var(--green-5);
+  color: var(--gold-80);
+  font-size: var(--fs-cap);
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+/* v2 반쪽 선물 선택 그리드 */
+.a2-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+}
+
+.a2-pick {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 8px 12px;
+  border: 2px solid var(--green-50);
+  border-radius: var(--radius-l);
+  background: var(--gold-105);
+  box-shadow: 0 4px 0 var(--green-80);
+  color: var(--gray-10);
+  font-family: var(--font-body);
+  text-align: center;
+  cursor: pointer;
+  min-height: var(--touch);
+}
+
+.a2-pick[data-on='true'] {
+  border-color: var(--red-20);
+  background: var(--red-60);
+  box-shadow: 0 4px 0 var(--red-50);
+}
+
+.a2-pick-name {
+  font-family: var(--font-brand);
+  font-size: var(--fs-sub3);
+  line-height: 1.3;
+  word-break: keep-all;
+}
+
+.a2-pick-desc {
+  font-size: var(--fs-cap);
+  line-height: 1.4;
+  color: var(--gray-8);
+  word-break: keep-all;
+}
+
+.a2-pick-check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 6px;
+  border-radius: var(--radius-s);
+  background: var(--red-20);
+  color: var(--white);
+  font-family: var(--font-brand);
+  font-size: var(--fs-cap);
+}
+
+/* 한마디 말풍선 */
+.a2-bubble {
+  position: relative;
+  margin: 6px 0 0;
+  padding: 10px 14px;
+  border: 2px solid var(--green-20);
+  border-radius: var(--radius-l);
+  background: var(--white);
+  color: var(--gray-10);
+  font-size: var(--fs-body2);
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.a2-bubble::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  background: var(--white);
+  border-left: 2px solid var(--green-20);
+  border-top: 2px solid var(--green-20);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.a2-gift {
+  align-items: center;
+  text-align: center;
+}
+
+.a2-pair {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+}

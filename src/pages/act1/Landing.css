@@ -1,0 +1,132 @@
+.landing {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 8px 0 24px;
+  font-family: var(--font-body);
+}
+
+.landing-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0 0;
+}
+
+.landing-logo {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-brand);
+  font-size: var(--fs-title4);
+  color: var(--gold-45);
+  letter-spacing: 0.04em;
+  text-shadow: 2px 2px 0 var(--red-10);
+}
+
+.landing-poster {
+  background: var(--gold-105);
+  border: 2px solid var(--red-20);
+  border-radius: var(--radius-m);
+  padding: 24px 20px;
+  color: var(--gray-10);
+  box-shadow: 0 0 0 4px var(--gold-105), 0 0 0 6px var(--gold-45);
+}
+
+.landing-tag {
+  margin: 0 0 12px;
+  font-size: var(--fs-cap);
+  color: var(--gray-6);
+  text-align: center;
+}
+
+.landing-title {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-brand);
+  font-size: 56px;
+  line-height: 1.1;
+  color: var(--red-20);
+  text-shadow: 3px 3px 0 var(--gold-45);
+}
+
+.landing-sub {
+  margin: 16px 0 20px;
+  text-align: center;
+  font-size: var(--fs-body2);
+  line-height: 1.5;
+  color: var(--gray-8);
+  word-break: keep-all;
+}
+
+.landing-table {
+  margin: 0;
+  border-top: 2px solid var(--green-20);
+}
+
+.landing-row {
+  display: flex;
+  gap: 12px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--gray-3);
+}
+
+.landing-row dt {
+  flex: 0 0 72px;
+  font-weight: 700;
+  font-size: var(--fs-body2);
+  color: var(--green-20);
+}
+
+.landing-row dd {
+  margin: 0;
+  font-size: var(--fs-body2);
+  line-height: 1.5;
+  color: var(--gray-10);
+  word-break: keep-all;
+}
+
+.landing-note {
+  margin: 14px 0 0;
+  font-size: var(--fs-cap);
+  color: var(--red-10);
+  text-align: right;
+}
+
+.landing-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-l);
+  background: var(--gold-100);
+  color: var(--gray-10);
+  font-size: var(--fs-body2);
+}
+
+.landing-count strong {
+  font-family: var(--font-brand);
+  font-size: var(--fs-sub1);
+  color: var(--red-20);
+  font-variant-numeric: tabular-nums;
+}
+
+.landing-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--white);
+}
+
+.landing-link {
+  min-height: var(--touch);
+  background: none;
+  border: none;
+  font-family: var(--font-body);
+  font-size: var(--fs-body2);
+  color: var(--gold-60);
+  text-decoration: underline;
+  cursor: pointer;
+}
