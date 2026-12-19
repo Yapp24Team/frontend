@@ -30,18 +30,18 @@ const markDrawn = (id: number) => {
 /**
  * UI-15 뽑기 → UI-16 개봉 → UI-17 내 반쪽.
  * token 이 있으면(친구 링크로 온 산타) 개봉한 뒤 친구 반쪽과 맞춰 본 결과(merged)로 간다.
- * 어떤 반쪽이 나올지는 면접 때 서버가 정해 둔다.
+
  */
-export default function Draw({ token }: { token?: string }) {
+export default function Draw({ token, retryToken }: { token?: string; retryToken?: string }) {
   const santa = getSanta()
   const id = santa?.id
-  const type = santa?.giftType
+  const [type, setType] = useState(santa?.giftType)
   const drawn = !!id && hasDrawn(id)
-  const [step, setStep] = useState<'box' | 'open' | 'mine'>(drawn ? (token ? 'open' : 'mine') : 'box')
-  const [ready, setReady] = useState(!token) // 친구 링크는 아직 열 수 있는지 먼저 확인한다
+  const [step, setStep] = useState<'box' | 'open' | 'mine'>(retryToken ? 'mine' : drawn ? (token ? 'open' : 'mine') : 'box')
+  const [ready, setReady] = useState(!token && !retryToken) // 친구 링크는 아직 열 수 있는지 먼저 확인한다
   const [busy, setBusy] = useState(false)
   const replied = useRef(false)
-  useProgress(id ? (token ? paths.open(token) : paths.draw) : null)
+  useProgress(id ? (token ? paths.open(token) : retryToken ? paths.retry(retryToken) : paths.draw) : null)
   usePreload('bg/giftroom.webp', 'bg/cottage.webp', 'bg/snowpath.webp', 'bg/market.webp')
 
   // 뽑을 수 없게 된 링크면 내 반쪽만 보여준다
@@ -59,23 +59,39 @@ export default function Draw({ token }: { token?: string }) {
   }, [id, type, token])
 
   useEffect(() => {
-    if (!token || !id) return
+    const source = retryToken ?? token
+    if (!source || !id) return
     let alive = true
     api
-      .getExchange(token)
+      .getExchange(source)
       .then((ex) => {
         if (!alive || replied.current) return
-        if (ex.fromSanta.id === id) navigate(paths.sent(token), true)
+        if (retryToken) {
+          if (ex.fromSanta.id !== id && ex.toSanta?.id !== id) return navigate(paths.inbox, true)
+          setType(ex.fromGift.type)
+          setReady(true)
+        } else if (ex.fromSanta.id === id) navigate(paths.sent(source), true)
         else if (ex.completed) {
           setPendingToken(null)
-          navigate(paths.merged(token), true)
-        } else setReady(true)
+          navigate(paths.merged(source), true)
+        } else {
+          if (ex.fromGift.type.startsWith('art-')) {
+            setType(ex.fromGift.type)
+            setStep('box')
+          }
+          setReady(true)
+        }
       })
-      .catch((e) => alive && giveUp(errMsg(e)))
+      .catch((e) => {
+        if (!alive) return
+        if (!retryToken) return giveUp(errMsg(e))
+        toast(errMsg(e))
+        navigate(paths.inbox, true)
+      })
     return () => {
       alive = false
     }
-  }, [token, id, giveUp])
+  }, [token, retryToken, id, giveUp])
 
   useEffect(() => {
     if (step !== 'open' || !ready || !id || !type) return
@@ -87,8 +103,8 @@ export default function Draw({ token }: { token?: string }) {
     if (replied.current) return
     replied.current = true
     const reply = async () => {
-      const gift = await api.createGift(id, type, '답례로 보내는 반쪽')
-      await api.reply(token, { santaId: id, giftId: gift.id })
+      const giftId = type.startsWith('art-') ? 0 : (await api.createGift(id, type, '답례로 보내는 반쪽')).id
+      await api.reply(token, { santaId: id, giftId })
     }
     Promise.all([reply(), new Promise((r) => window.setTimeout(r, OPEN_MS))])
       .then(() => {
@@ -105,7 +121,7 @@ export default function Draw({ token }: { token?: string }) {
   const send = async () => {
     setBusy(true)
     try {
-      navigate(paths.sent(await openLink(santa)))
+      navigate(paths.sent(await openLink(santa, type)))
     } catch (e) {
       toast(errMsg(e))
       setBusy(false)
@@ -115,17 +131,17 @@ export default function Draw({ token }: { token?: string }) {
   if (step === 'box')
     return (
       <Scene kind="gift" bg="giftroom">
-        <Notice>반쪽 선물을 뽑아보세요!</Notice>
+        <Notice>선물 상자가 도착했어요!</Notice>
         <Ani name="gift-idle" alt="선물 상자" w={210} h={203} mt={205} />
         <Txt as="h1" size={27} mt={55} tone="plum">
           어떤 선물이 나올까?
         </Txt>
         <Txt size={14} mt={23} tone="plum">
-          한 번만 뽑을 수 있어요.
+          열면 친구에게도 결과가 보여요.
         </Txt>
         <Cta>
           <Btn onClick={() => setStep('open')} enter>
-            선물 뽑기
+            선물 열기
           </Btn>
         </Cta>
       </Scene>

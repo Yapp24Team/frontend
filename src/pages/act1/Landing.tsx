@@ -57,10 +57,10 @@ export default function Landing() {
         ) : (
           <>
             <Btn onClick={() => navigate(paths.interview)} enter>
-              산타 지원하기
+              산타로 시작하기
             </Btn>
             <Txt size={13} tone="muted">
-              인력난으로 전원 합격 예정
+              닉네임만 있으면 선물을 만들 수 있어요
             </Txt>
           </>
         )}

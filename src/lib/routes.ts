@@ -22,6 +22,8 @@ export const paths = {
   mission: '/mission',
   // 반쪽 뽑기 (UI-15~17)
   draw: '/draw',
+  art: (id: string) => `/workshop/${id}`,
+  retry: (token: string) => `/draw/${token}`,
   // 링크 공유, 답례 기다리기 (UI-18)
   sent: (token: string) => `/send/${token}`,
   // 합체 결과 (UI-20, 21)

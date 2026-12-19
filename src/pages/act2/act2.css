@@ -24,3 +24,22 @@
 .a2-pair { animation-delay: 1s; }
 @keyframes a2-left { from { opacity: 0; transform: translateX(-120px) rotate(-20deg); } }
 @keyframes a2-right { from { opacity: 0; transform: translateX(120px) rotate(20deg); } }
+
+.workshop { width: calc(332 * var(--v)); padding: calc(22 * var(--v)); }
+.workshop .iv-name { margin-top: calc(17 * var(--v)); height: max(44px, calc(50 * var(--v))); }
+
+.wrapped-gift { position: relative; width: calc(164 * var(--v)); margin-top: calc(25 * var(--v)); }
+.wrapped-gift img:first-child { display: block; width: 100%; }
+.wrapped-gift img:last-child {
+  position: absolute;
+  top: 39%;
+  right: -5%;
+  width: 34%;
+  height: 46%;
+  padding: 4%;
+  object-fit: contain;
+  transform: rotate(13deg);
+  background: var(--cream);
+  border: 2px solid var(--plum);
+  border-radius: 10%;
+}

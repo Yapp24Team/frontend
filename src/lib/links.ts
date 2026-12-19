@@ -28,16 +28,16 @@ export function withObject(word: string) {
   return word + (c >= 0 && c < 11172 && c % 28 > 0 ? '을' : '를')
 }
 
-export const shareLine = (santa: Santa) => `내 ${withObject(giftName(santa.giftType))} 완성해줘!`
+export const shareLine = (type: Santa['giftType']) => `내 ${withObject(giftName(type))} 완성해줘!`
 
 /** 내 반쪽을 보낼 링크. 아직 답이 없는 링크가 있으면 그대로 쓰고, 없으면 새로 만든다 */
-export async function openLink(santa: Santa): Promise<string> {
+export async function openLink(santa: Santa, type = santa.giftType): Promise<string> {
   const last = sentTokens()[0]
   if (last) {
     const ex = await api.getExchange(last).catch(() => null)
-    if (ex && !ex.completed && ex.fromSanta.id === santa.id) return last
+    if (ex && !ex.completed && ex.fromSanta.id === santa.id && ex.fromGift.type === type) return last
   }
-  const ex = await api.createExchange({ santaId: santa.id, type: santa.giftType, message: shareLine(santa) })
+  const ex = await api.createExchange({ santaId: santa.id, type, message: shareLine(type) })
   remember(ex.token)
   setGift(ex.fromGift)
   setLastToken(ex.token)

@@ -1,5 +1,5 @@
 export type Rarity = '흔함' | '희귀' | '전설'
-export type GiftType = 'mitten' | 'bungeoppang' | 'sock' | 'ssangssangbar' | 'airpod' | 'heart'
+export type GiftType = `art-${string}` | 'mitten' | 'bungeoppang' | 'sock' | 'ssangssangbar' | 'airpod' | 'heart'
 export type Gift = { id: number; santaId: number; type: GiftType; name: string; message: string }
 export type Metric = { name: string; score: number; comment: string }
 export type Report = {
@@ -17,8 +17,8 @@ export type Santa = {
   evaluation: string
   fitness: number
   promoted: boolean
-  report: Report
-  giftType: GiftType // 면접 답변으로 정해지는 내 반쪽 (6종 중 하나)
+  report: Report | null
+  giftType: GiftType
 }
 export type SantaRef = { id: number; codename: string }
 export type Exchange = {
@@ -84,10 +84,14 @@ export const GIFTS: { type: GiftType; name: string; description: string }[] = [
   { type: 'heart', name: '반쪽 하트', description: '금 간 하트의 한쪽. 나머지 반은 아직 미배송' },
 ]
 
-export const giftName = (type: GiftType) => GIFTS.find((g) => g.type === type)?.name ?? ''
+export const giftName = (type: GiftType) => type.startsWith('art-') ? '반쪽 선물' : GIFTS.find((g) => g.type === type)?.name ?? ''
 
 // 피그마 픽셀 아트. 반쪽과 한 쌍 그림
-export const giftImage = (type: GiftType, kind: 'half' | 'pair' = 'half') => `/pixel/gift/${type}-${kind}.webp`
+export const giftImage = (type: GiftType, kind: 'half' | 'pair' | 'right' = 'half', token?: string) => {
+  if (!type.startsWith('art-')) return `/pixel/gift/${type}-${kind === 'right' ? 'half' : kind}.webp`
+  const base = import.meta.env.VITE_API_BASE ?? ''
+  return kind === 'half' || !token ? `${base}/api/art/${type}/half` : `${base}/api/exchanges/${token}/art/${kind}`
+}
 
 export type ReceivedExchange = {
   token: string

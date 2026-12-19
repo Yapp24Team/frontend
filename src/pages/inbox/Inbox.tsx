@@ -100,7 +100,7 @@ export default function Inbox() {
                       className="ib-item"
                       onClick={() => navigate(r.completed ? paths.merged(r.token) : paths.open(r.token))}
                     >
-                      <img className="ib-gift" src={giftImage(r.fromGift.type, r.matched === true ? 'pair' : 'half')} alt={r.fromGift.name} />
+                      <img className="ib-gift" src={giftImage(r.fromGift.type, r.matched === true ? 'pair' : 'half', r.token)} alt={r.fromGift.name} />
                       <span className="ib-main">
                         <strong>{r.fromCodename}</strong>
                         <span className="ib-sub">"{r.fromGift.message}"</span>
@@ -112,7 +112,7 @@ export default function Inbox() {
                       )}
                     </button>
                     {r.matched === false && (
-                      <button type="button" className="ib-retry" onClick={() => navigate(paths.draw)}>
+                      <button type="button" className="ib-retry" onClick={() => navigate(paths.retry(r.token))}>
                         다른 친구와 합쳐보기
                       </button>
                     )}
@@ -148,7 +148,7 @@ export default function Inbox() {
                       <MatchTag m={s.matched} completed={s.status === 'REPLIED'} />
                     </button>
                     {s.matched === false && (
-                      <button type="button" className="ib-retry" onClick={() => navigate(paths.draw)}>
+                      <button type="button" className="ib-retry" onClick={() => navigate(paths.retry(s.token))}>
                         다른 친구와 합쳐보기
                       </button>
                     )}
@@ -160,14 +160,14 @@ export default function Inbox() {
 
           <section className="ib-docs">
             <span className="ib-docs-h">내 서류</span>
-            <button type="button" onClick={() => navigate(paths.result)}>면접 결과</button>
+            <button type="button" onClick={() => navigate(paths.hired)}>산타 사원증</button>
             {santa.promoted && (
               <button type="button" onClick={() => navigate(paths.promotion)}>정식 산타 임명장</button>
             )}
           </section>
       </div>
       <Cta>
-        <Btn onClick={() => navigate(paths.draw)}>친구에게 선물 보내기</Btn>
+        <Btn onClick={() => navigate(paths.draw)}>새 선물 만들기</Btn>
         <Btn kind="line" onClick={() => navigate(resumeTarget() ?? paths.recruit)}>
           이어서 하기
         </Btn>

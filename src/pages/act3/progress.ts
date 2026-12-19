@@ -31,7 +31,7 @@ export function resumeTarget(): string | null {
   // 주소 정리 전에 저장된 기록. 그때의 /share/:token 은 지금의 /send/:token 이다
   if (saved) saved = legacyPath(saved) ?? saved.replace(/^\/share\/([^/]+)$/, (_, t: string) => paths.sent(t))
   const last = getLastToken()
-  return saved ?? (last ? paths.sent(last) : paths.result)
+  return saved ?? (last ? paths.sent(last) : paths.draw)
 }
 
 /** 처음부터 다시: 이 브라우저에 저장된 진행 기록을 지운다 (인트로 본 기록은 유지) */

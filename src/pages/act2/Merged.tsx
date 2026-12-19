@@ -88,7 +88,7 @@ export default function Merged({ token }: { token: string }) {
     setSanta({ ...s, promoted: true })
     return paths.promotion
   })
-  const sendAgain = run(async () => paths.sent(await openLink(santa!)))
+  const sendAgain = run(async () => paths.sent(await openLink(santa!, left)))
 
   // 남의 결과를 링크로 열어 본 사람
   const join = (
@@ -107,16 +107,16 @@ export default function Merged({ token }: { token: string }) {
         <Notice>MISSION CLEAR!</Notice>
         <div className="a2-sum">
           <figure className="from-left">
-            <Pic src={giftImage(left)} alt={giftName(left)} w={130} h={120} />
+            <Pic src={giftImage(left, flip ? 'right' : 'half', token)} alt={giftName(left)} w={130} h={120} />
             <figcaption>{leftName}</figcaption>
           </figure>
           <b>+</b>
           <figure className="from-right">
-            <Pic src={giftImage(right)} alt={giftName(right)} w={130} h={120} />
+            <Pic src={giftImage(right, flip ? 'half' : 'right', token)} alt={giftName(right)} w={130} h={120} />
             <figcaption>{rightName}</figcaption>
           </figure>
         </div>
-        <Pic src={giftImage(left, 'pair')} alt="완성된 선물 한 쌍" w={236} h={180} mt={25} className="is-pop a2-pair" />
+        <Pic src={giftImage(left, 'pair', token)} alt="완성된 선물 한 쌍" w={236} h={180} mt={25} className="is-pop a2-pair" />
         <Txt as="h1" size={27} mt={11} tone="plum">
           너네 둘은 운명이다!
         </Txt>
@@ -140,11 +140,11 @@ export default function Merged({ token }: { token: string }) {
       <Notice>KEEP GIFTING!</Notice>
       <div className="a2-sum a2-sum--miss">
         <figure className="from-left">
-          <Pic src={giftImage(left)} alt={giftName(left)} w={140} h={130} />
+          <Pic src={giftImage(left, flip ? 'right' : 'half', token)} alt={giftName(left)} w={140} h={130} />
         </figure>
         <b>≠</b>
         <figure className="from-right">
-          <Pic src={giftImage(right)} alt={giftName(right)} w={140} h={130} />
+          <Pic src={giftImage(right, flip ? 'half' : 'right', token)} alt={giftName(right)} w={140} h={130} />
         </figure>
       </div>
       <Txt as="h1" size={27} mt={35} tone="plum">

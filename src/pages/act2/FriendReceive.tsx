@@ -63,7 +63,7 @@ export default function FriendReceive({ token }: { token: string }) {
 
   const apply = () => {
     setPendingToken(token)
-    navigate(paths.story)
+    navigate(paths.interview)
   }
 
   return (
@@ -74,11 +74,11 @@ export default function FriendReceive({ token }: { token: string }) {
         {`${from ? `${from}님이` : '친구가'}\n반쪽 선물을 보냈어요`}
       </Txt>
       <Txt size={14} mt={13} tone="plum">
-        면접을 보고 선물을 뽑아 완성해 보세요.
+        닉네임을 입력하고 선물 상자를 열어 보세요.
       </Txt>
       <Cta>
         <Btn onClick={apply} disabled={!ex} enter>
-          나도 산타 지원하기
+          선물 받기
         </Btn>
       </Cta>
     </Scene>

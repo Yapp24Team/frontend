@@ -6,7 +6,8 @@ import Intro from './pages/intro/Intro'
 import Landing from './pages/act1/Landing'
 import Apply from './pages/act1/Apply'
 import Mission from './pages/act1/Mission'
-import { Hired, Report } from './pages/act1/Result'
+import { Hired } from './pages/act1/Result'
+import Workshop from './pages/act2/Workshop'
 import Draw from './pages/act2/Draw'
 import Share from './pages/act2/Share'
 import FriendReceive from './pages/act2/FriendReceive'
@@ -23,10 +24,12 @@ const ROUTES: [pattern: string, render: (p: Record<string, string>) => ReactElem
   [paths.story, () => (getSanta() ? <Redirect to={paths.recruit} /> : <Intro />)],
   [paths.recruit, () => <Landing />],
   [paths.interview, () => <Apply />],
-  [paths.result, () => <Report />],
+  [paths.result, () => <Redirect to={paths.hired} />],
   [paths.hired, () => <Hired />],
   [paths.mission, () => <Mission />],
-  [paths.draw, () => <Draw key="mine" />],
+  [paths.retry(':token'), (p) => <Draw key={`retry-${p.token}`} retryToken={p.token} />],
+  [paths.draw, () => <Workshop />],
+  [paths.art(':id'), (p) => <Workshop key={p.id} artId={p.id} />],
   [paths.sent(':token'), (p) => <Share key={p.token} token={p.token} />],
   [paths.merged(':token'), (p) => <Merged key={p.token} token={p.token} />],
   [paths.promotion, () => <Promotion />],
