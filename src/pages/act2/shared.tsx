@@ -172,7 +172,7 @@ export function Wait({ message, mood = 'shock' }: { message: string; mood?: Mood
   return (
     <div className="a2-center a2-wait-screen">
       <Mascot mood={mood} size={104} hop />
-      <Loading message={message} />
+      <Loading message={message} mascot={false} />
     </div>
   )
 }

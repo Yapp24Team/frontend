@@ -3,10 +3,10 @@ import { motion } from 'motion/react'
 import { api } from '../../lib/api'
 import { navigate } from '../../lib/router'
 import type { Exchange } from '../../lib/types'
-import { BottomCTA, Button, Page } from '../../components/ui'
+import { BottomCTA, Button, DeptBar, Page } from '../../components/ui'
 import { GiftMerge, NoticeUnfold, Stamp, confettiBurst } from '../../components/motion'
 import { CountUp, EmptyState, Head, Pop, Sparkles, Wait, stripNoticeTitle } from './shared'
-import { HalfGiftArt } from '../../components/art'
+import { HalfGiftArt, PairGiftArt } from '../../components/art'
 
 export default function Merged({ token }: { token: string }) {
   const [ex, setEx] = useState<Exchange | null>(null)
@@ -39,6 +39,7 @@ export default function Merged({ token }: { token: string }) {
   if (!ex || !ex.toGift) {
     return (
       <Page bg="snow">
+        <DeptBar dept="post" step="4/5" />
         {failed ? (
           <EmptyState
             title="선물을 찾지 못했습니다"
@@ -65,11 +66,17 @@ export default function Merged({ token }: { token: string }) {
 
   const matchScore = 80 + (Array.from(ex.completedName ?? ex.fromGift.name).reduce((a, c) => a + c.charCodeAt(0), 0) % 21)
   const toName = ex.toSanta?.codename ?? '산타 본부'
+  const toDesc = /^익명의 산타/.test(toName)
+    ? `북극 우체국이 이어준 ${toName}`
+    : toName === '북극 우체국'
+      ? '북극 우체국 보관 반쪽'
+      : toName
 
   if (step === 'next') return <NextStep onBack={() => goStep('gift')} />
 
   return (
     <Page bg="snow">
+      <DeptBar dept="post" step="4/5" />
       <div className="a2-body">
         <Head eyebrow="선물 완성" mood={merged ? 'happy' : 'shock'} title={merged ? '두 반쪽이 하나가 되었습니다' : '두 반쪽을 합치는 중입니다'} />
 
@@ -86,8 +93,14 @@ export default function Merged({ token }: { token: string }) {
             >
               <Sparkles count={8} />
               <span className="a2-idle a2-pair">
-                <HalfGiftArt type={ex.fromGift.type} size={84} side="left" />
-                <HalfGiftArt type={ex.toGift.type} size={84} side="right" />
+                {ex.fromGift.type === ex.toGift.type ? (
+                  <PairGiftArt type={ex.fromGift.type} size={150} />
+                ) : (
+                  <>
+                    <HalfGiftArt type={ex.fromGift.type} size={96} side="left" />
+                    <HalfGiftArt type={ex.toGift.type} size={96} side="right" />
+                  </>
+                )}
               </span>
               <span className="a2-final-label">완성 선물</span>
               <h2 className="a2-final-name">{ex.completedName}</h2>
@@ -95,7 +108,7 @@ export default function Merged({ token }: { token: string }) {
               <div className="a2-codenames">
                 <b>{ex.fromSanta.codename}</b>
                 <span>+</span>
-                <b>{toName}</b>
+                <b>{toDesc}</b>
               </div>
               <div className="a2-match">
                 인사팀 산정 궁합 적합도 <b><CountUp to={matchScore} suffix="%" /></b>
@@ -120,7 +133,7 @@ export default function Merged({ token }: { token: string }) {
               그런데, 인사팀에서 연락이 왔습니다
             </Button>
             <Button full variant="ghost" color="green" onClick={() => navigate('/gift')}>
-              또 다른 솔로 친구 제보하기
+              또 다른 솔로 친구 제보
             </Button>
           </div>
         </BottomCTA>

@@ -1,30 +1,33 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
 import { api } from '../../lib/api'
 import { getSanta, setSanta } from '../../lib/session'
 import { navigate } from '../../lib/router'
-import { Page, Button, BottomCTA, TextField, toast } from '../../components/ui'
+import { Page, Button, BottomCTA, toast, DeptBar } from '../../components/ui'
 import { Stamp } from '../../components/motion'
-import { SantaMascot, DonationIcon } from '../../components/art'
-import { Pop, Squish, Float, CountUp } from './fx'
+import { SantaMascot } from '../../components/art'
+import { Pop, Float } from './fx'
 import './Donate.css'
 
-type Item = { name: string; price: number }
-
-const ITEMS: Item[] = [
-  { name: '츄파춥스 1개', price: 100 },
-  { name: '붕어빵 1마리', price: 500 },
-  { name: '핫팩 1개', price: 1000 },
-  { name: '수면양말 한 켤레 (반쪽 아님)', price: 3000 },
-  { name: '털장갑 한 켤레', price: 5000 },
-  { name: '목도리 1개', price: 10000 },
+// 외부 후원처. 제휴 관계 아님. 이름만 글자로 쓴다.
+const PLACES = [
+  {
+    org: '초록우산 산타원정대',
+    desc: '아이의 크리스마스 소원 이뤄주기',
+    url: 'https://santa.chorogusan.or.kr',
+    img: '/figma/prop-giftbox.png',
+    alt: '선물 상자',
+  },
+  {
+    org: '어르신의 안부를 묻는 우유배달',
+    desc: '혼자 계신 어르신 안부 묻기',
+    url: 'https://milk1009.org',
+    img: '/figma/prop-bell.png',
+    alt: '종',
+  },
 ]
 
 export default function Donate() {
   const santa = getSanta()
-  const [selected, setSelected] = useState<string | null>('핫팩 1개')
-  const [custom, setCustom] = useState('')
-  const [sheet, setSheet] = useState(false)
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
@@ -33,32 +36,21 @@ export default function Donate() {
 
   if (!santa) return null
 
-  const customAmount = Number(custom.replace(/[^0-9]/g, '')) || 0
-  const picked = ITEMS.find((i) => i.name === selected)
-  const isCustom = selected === 'custom'
-  const amount = isCustom ? customAmount : (picked?.price ?? 0)
-  const itemName = isCustom ? '직접 입력' : (picked?.name ?? '')
-  const valid = amount >= 100
-
-  const pay = async () => {
+  const promote = async () => {
     setLoading(true)
     try {
-      const res = await api.donate(santa.id, itemName, amount)
-      setSanta(res.santa)
-      try {
-        localStorage.setItem('statue', JSON.stringify(res.statue))
-      } catch {
-        // 저장 실패해도 진행
-      }
+      const s = await api.promote(santa.id)
+      setSanta(s)
       navigate('/promotion')
     } catch (e) {
-      toast(e instanceof Error ? e.message : '결제에 실패했습니다.')
+      toast(e instanceof Error ? e.message : '발령 처리에 실패했습니다.')
       setLoading(false)
     }
   }
 
   return (
     <Page bg="paper">
+      <DeptBar dept="hr" step="5/5" />
       <div className="donate-wrap">
         <Pop>
           <section className="donate-notice">
@@ -73,103 +65,43 @@ export default function Donate() {
         <header className="donate-head">
           <Pop>
             <Float>
-              <SantaMascot size={104} mood={valid ? 'happy' : 'idle'} />
+              <SantaMascot size={96} mood="happy" />
             </Float>
           </Pop>
           <Pop delay={0.08}>
-            <p className="donate-tag">배달 실적 채우기</p>
-            <h1 className="donate-title">선물 받을 사람이 없는 사람에게</h1>
-            <p className="donate-desc">올해 크리스마스에 선물 받을 사람이 없는 사람에게 온전한 선물을 배달합니다.</p>
+            <h1 className="donate-title">오늘 밤 진짜 선물을 배달할 곳</h1>
+            <p className="donate-desc">아래 두 곳 중 마음 가는 곳에서 배달 실적을 채워 주십시오.</p>
           </Pop>
         </header>
 
-        <ul className="donate-list">
-          {ITEMS.map((it, i) => (
-            <li key={it.name}>
-              <Pop delay={0.2 + i * 0.06}>
-                <Squish
-                  className={`donate-card ${selected === it.name ? 'on' : ''}`}
-                  ariaPressed={selected === it.name}
-                  onClick={() => setSelected(it.name)}
-                >
-                  <span className="donate-card-icon">
-                    <DonationIcon size={44} item={it.name} />
+        <ul className="donate-places">
+          {PLACES.map((p, i) => (
+            <li key={p.url}>
+              <Pop delay={0.2 + i * 0.1}>
+                <a className="donate-place" href={p.url} target="_blank" rel="noopener noreferrer">
+                  <img className="donate-place-img" src={p.img} alt={p.alt} />
+                  <span className="donate-place-text">
+                    <b>{p.org}</b>
+                    <span>{p.desc}</span>
                   </span>
-                  <span className="donate-card-name">{it.name}</span>
-                  {it.price === 1000 && <span className="donate-rec">추천</span>}
-                  <span className="donate-card-price">{it.price.toLocaleString()}원</span>
-                </Squish>
+                  <span className="donate-place-go">바로가기</span>
+                </a>
               </Pop>
             </li>
           ))}
         </ul>
+        <p className="donate-mock">외부 페이지로 이동합니다. 본 서비스는 위 단체들과 제휴 관계가 아닙니다.</p>
 
-        <Pop delay={0.6}>
-          <div className={`donate-custom ${isCustom ? 'on' : ''}`}>
-            <TextField
-              label="직접 입력 (100원 이상)"
-              value={custom}
-              onChange={(v) => {
-                setCustom(v.replace(/[^0-9]/g, ''))
-                setSelected('custom')
-              }}
-              maxLength={9}
-              placeholder="금액을 입력해 주세요"
-            />
-          </div>
+        <Pop delay={0.5}>
+          <p className="donate-twist">실적은 양심에 맡깁니다. 산타는 다 알고 있습니다.</p>
         </Pop>
-
-        <p className="donate-mock">해커톤 시연용 모의 결제입니다. 실제 결제는 이루어지지 않습니다.</p>
       </div>
 
       <BottomCTA>
-        <Button full disabled={!valid} onClick={() => setSheet(true)}>
-          {valid
-            ? `${amount.toLocaleString()}원 배달하기`
-            : isCustom && customAmount > 0
-              ? '100원 이상 입력해 주세요'
-              : '품목을 선택해 주세요'}
+        <Button full loading={loading} onClick={promote}>
+          배달 실적 보고하고 발령받기
         </Button>
       </BottomCTA>
-
-      <AnimatePresence>
-        {sheet && (
-          <>
-            <motion.div
-              className="donate-dim"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.5 }}
-              exit={{ opacity: 0 }}
-              onClick={() => !loading && setSheet(false)}
-            />
-            <motion.div
-              className="donate-sheet"
-              initial={{ y: '100%' }}
-              animate={{ y: 0 }}
-              exit={{ y: '100%' }}
-              transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-            >
-              <div className="donate-sheet-mascot">
-                <SantaMascot size={72} mood={loading ? 'shock' : 'wink'} />
-              </div>
-              <p className="donate-sheet-tag">모의 결제 확인</p>
-              <p className="donate-sheet-item">{itemName}</p>
-              <p className="donate-sheet-amt">
-                <CountUp value={amount} suffix="원" />
-              </p>
-              <p className="donate-mock">해커톤 시연용 모의 결제입니다. 실제 결제는 이루어지지 않습니다.</p>
-              <div className="donate-sheet-actions">
-                <Button full variant="outline" disabled={loading} onClick={() => setSheet(false)}>
-                  취소
-                </Button>
-                <Button full loading={loading} onClick={pay}>
-                  모의 결제하기
-                </Button>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
     </Page>
   )
 }

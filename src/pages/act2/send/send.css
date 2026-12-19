@@ -1,0 +1,330 @@
+.sd-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  background: var(--gold-105);
+  border: 1px solid var(--gold-80);
+  border-radius: 12px;
+}
+.sd-tab {
+  min-height: 48px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gray-6);
+  cursor: pointer;
+}
+.sd-tab[data-on='true'] {
+  background: var(--red-20);
+  color: #fff;
+}
+.sd-tab[data-on='true'][data-post='true'] {
+  background: var(--green-20);
+}
+.sd-post-intro {
+  margin: 0;
+  padding: 14px;
+  background: var(--green-100);
+  border: 1px solid var(--green-20);
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--green-5);
+}
+.sd-post-note {
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--green-10);
+}
+
+/* 우체국 연출 */
+.sd-office {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 24px 20px;
+  text-align: center;
+}
+.sd-office-title {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--gold-45);
+}
+.sd-office-msg {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--white);
+  min-height: 48px;
+}
+.sd-window {
+  width: 100%;
+  max-width: 320px;
+  height: 120px;
+  position: relative;
+  background: var(--gold-105);
+  border: 3px solid var(--green-10);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sd-window-label {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  right: 0;
+  font-family: var(--font-brand);
+  font-size: 14px;
+  color: var(--green-10);
+}
+.sd-belt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28px;
+  background: repeating-linear-gradient(90deg, var(--gray-8) 0 14px, var(--gray-7) 14px 28px);
+  animation: sd-belt 0.6s linear infinite;
+}
+@keyframes sd-belt {
+  to { background-position: 28px 0; }
+}
+.sd-parcel {
+  position: absolute;
+  bottom: 28px;
+  left: 0;
+}
+.sd-search {
+  display: inline-flex;
+  gap: 6px;
+}
+.sd-search i {
+  width: 10px;
+  height: 10px;
+  background: var(--green-20);
+  animation: sd-blink 1s steps(2) infinite;
+}
+.sd-search i:nth-child(2) { animation-delay: 0.2s; }
+.sd-search i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes sd-blink {
+  50% { opacity: 0.2; }
+}
+.sd-arrive {
+  padding: 14px 16px;
+  background: var(--gold-105);
+  border: 2px solid var(--red-20);
+  border-radius: 10px;
+  font-family: var(--font-brand);
+  font-size: 18px;
+  line-height: 1.4;
+  color: var(--red-10);
+}
+
+/* 배송 조회 타임라인 */
+.sd-track {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 16px;
+  background: var(--gold-105);
+  border: 1px solid var(--gold-80);
+  border-radius: 12px;
+}
+.sd-track-title {
+  margin: 0 0 12px;
+  font-family: var(--font-brand);
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--green-10);
+}
+.sd-step {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding-bottom: 16px;
+  color: var(--gray-5);
+}
+.sd-step:last-child { padding-bottom: 0; }
+.sd-step::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 16px;
+  bottom: 0;
+  width: 2px;
+  background: var(--gray-3);
+}
+.sd-step:last-child::before { display: none; }
+.sd-dot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: var(--gray-3);
+  border: 2px solid var(--gray-4);
+}
+.sd-step[data-done='true'] { color: var(--gray-9); }
+.sd-step[data-done='true'] .sd-dot {
+  background: var(--green-20);
+  border-color: var(--green-10);
+}
+.sd-step[data-done='true']::before { background: var(--green-20); }
+.sd-step[data-now='true'] .sd-dot { background: var(--red-20); border-color: var(--red-10); }
+.sd-step-name { display: block; font-size: 15px; font-weight: 700; line-height: 1.4; }
+.sd-step-desc { display: block; font-size: 14px; line-height: 1.5; }
+.sd-track-foot {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--gray-6);
+}
+
+/* 반쪽 선물 4x2 격자 */
+.sd-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.sd-gift {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 92px;
+  padding: 6px 2px;
+  background: var(--white);
+  border: 2px solid var(--gold-80);
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: var(--font-body);
+}
+.sd-gift[data-on='true'] {
+  border-color: var(--red-20);
+  background: var(--red-60);
+}
+.sd-gift-img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.sd-gift-name {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--gray-9);
+  word-break: keep-all;
+  text-align: center;
+}
+.sd-gift-check {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  padding: 1px 4px;
+  background: var(--red-20);
+  color: #fff;
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* 편지지 미리보기 */
+.sd-letter {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+  aspect-ratio: 4 / 3;
+}
+.sd-letter-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+}
+.sd-letter-in {
+  position: absolute;
+  inset: 12% 12% 12% 12%;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body);
+  color: var(--gray-10);
+}
+.sd-letter-to,
+.sd-letter-from {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.sd-letter-body {
+  flex: 1;
+  margin: 8px 0;
+  font-size: 15px;
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow: hidden;
+}
+.sd-letter-gift {
+  position: absolute;
+  right: 12%;
+  bottom: 10%;
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* 통지서 */
+.sd-notice {
+  position: relative;
+  padding: 36px 32px;
+  min-height: 220px;
+  background: url('/figma/card-scroll.png') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  font-family: var(--font-body);
+}
+.sd-notice-title {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--red-10);
+  font-family: var(--font-body);
+}
+.sd-notice-body {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--gray-10);
+  word-break: keep-all;
+}
+.sd-next-note {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--gold-80);
+  text-align: center;
+}
+.sd-parcel img {
+  width: 56px;
+  height: 56px;
+  image-rendering: pixelated;
+}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
-import { Page, Button, BottomCTA, Choice, TextField, Loading, toast } from '../../components/ui'
-import { FadeSlide, Stamp } from '../../components/motion'
+import { Page, Button, BottomCTA, Choice, Loading, DeptBar, toast } from '../../components/ui'
+import { FadeSlide } from '../../components/motion'
 import { SantaMascot } from '../../components/art'
 import { api } from '../../lib/api'
 import { navigate } from '../../lib/router'
@@ -24,16 +24,13 @@ const CHEERS = [
   '첫 문항입니다. 솔직하게, 어차피 합격입니다.',
   '전 애인 관련 문항입니다. 심호흡 후 선택해 주십시오.',
   '마지막 기본 문항입니다. 산타 적성이 드러납니다.',
-  '면접관이 답변에서 수상한 점을 발견했습니다.',
 ]
 
 export default function Apply() {
   const nickname = localStorage.getItem('nickname') ?? ''
-  const [step, setStep] = useState(0) // 0~2 기본 질문, 3 추가 질의
+  const [step, setStep] = useState(0) // 0~2 기본 질문
   const [picks, setPicks] = useState<string[]>(['', '', ''])
-  const [followQ, setFollowQ] = useState('')
-  const [followA, setFollowA] = useState('')
-  const [busy, setBusy] = useState<'follow' | 'submit' | null>(null)
+  const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     if (!nickname) navigate('/', true)
@@ -52,58 +49,48 @@ export default function Apply() {
       setStep(step + 1)
       return
     }
-    setBusy('follow')
+    setBusy(true)
     try {
-      const r = await api.followUp(basics)
-      setFollowQ(r.question)
-      setStep(3)
-    } catch (e) {
-      toast(e instanceof Error ? e.message : '잠시 후 다시 시도해 주세요.')
-    } finally {
-      setBusy(null)
-    }
-  }
-
-  const submit = async () => {
-    const a = followA.trim()
-    if (!a) {
-      toast('추가 질의에 답변해 주십시오')
-      return
-    }
-    setBusy('submit')
-    try {
-      const answers = [...basics, { question: followQ, answer: a }]
-      const santa = await api.createSanta(nickname, answers, getPendingToken() ?? undefined)
+      const santa = await api.createSanta(nickname, basics, getPendingToken() ?? undefined)
       setSanta(santa)
       navigate('/result')
     } catch (e) {
       toast(e instanceof Error ? e.message : '서류에 문제가 생겼습니다. 다시 제출해 주십시오.')
-      setBusy(null)
+      setBusy(false)
     }
   }
 
   if (busy) {
     return (
       <Page bg="paper">
+        <DeptBar dept="hospital" step="1/5" />
         <div className="apply-loading">
           <Bob amp={10} dur={0.9}>
             <SantaMascot size={120} mood="shock" />
           </Bob>
-          <Loading message={busy === 'follow' ? '면접관이 서류를 검토 중입니다' : '북극의원에서 염장 면역을 검사 중입니다'} />
+          <Loading mascot={false} message="북극의원에서 염장 면역을 검사 중입니다" />
         </div>
       </Page>
     )
   }
 
-  const progress = ((step + 1) / 4) * 100
+  const onPickKey = (e: React.KeyboardEvent) => {
+    if (e.key !== 'Enter' || e.nativeEvent.isComposing || e.repeat) return
+    if ((e.target as HTMLElement).tagName === 'BUTTON' && !picks[step]) return
+    e.preventDefault()
+    next()
+  }
+
+  const progress = ((step + 1) / 3) * 100
 
   return (
     <Page bg="paper">
-      <div className="apply">
+      <DeptBar dept="hr" step="1/5" />
+      <div className="apply" onKeyDown={onPickKey}>
         <Pop i={0}>
           <header className="apply-head">
             <span className="apply-doc">임시 산타 입사지원서</span>
-            <span className="apply-step">{step + 1} / 4</span>
+            <span className="apply-step">{step + 1} / 3</span>
           </header>
         </Pop>
         <div className="apply-bar" aria-hidden>
@@ -138,37 +125,21 @@ export default function Apply() {
         </Pop>
 
         <FadeSlide k={`q${step}`}>
-          {step < 3 ? (
-            <section className="apply-q">
-              <p className="apply-no">문항 {step + 1}</p>
-              <h2 className="apply-text">{QUESTIONS[step].q}</h2>
-              <Choice
-                options={QUESTIONS[step].options}
-                value={picks[step]}
-                onChange={(v) => setPicks(picks.map((p, i) => (i === step ? v : p)))}
-              />
-            </section>
-          ) : (
-            <section className="apply-q apply-follow">
-              <div className="apply-stamp">
-                <Stamp text="면접관 추가 질의" color="red" />
-              </div>
-              <h2 className="apply-text">{followQ}</h2>
-              <TextField value={followA} onChange={setFollowA} maxLength={50} placeholder="50자 이내로 답변해 주십시오" />
-            </section>
-          )}
+          <section className="apply-q">
+            <p className="apply-no">문항 {step + 1}</p>
+            <h2 className="apply-text">{QUESTIONS[step].q}</h2>
+            <Choice
+              options={QUESTIONS[step].options}
+              value={picks[step]}
+              onChange={(v) => setPicks(picks.map((p, i) => (i === step ? v : p)))}
+            />
+          </section>
         </FadeSlide>
       </div>
       <BottomCTA>
-        {step < 3 ? (
-          <Button full color="red" onClick={next}>
-            {step < 2 ? '다음 문항' : '서류 제출'}
-          </Button>
-        ) : (
-          <Button full color="red" onClick={submit}>
-            최종 제출
-          </Button>
-        )}
+        <Button full color="red" onClick={next}>
+          {step < 2 ? '다음 문항' : '서류 제출'}
+        </Button>
       </BottomCTA>
     </Page>
   )

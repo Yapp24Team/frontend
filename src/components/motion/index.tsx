@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import confetti from 'canvas-confetti'
 import type { Gift } from '../../lib/types'
-import { HalfGiftArt } from '../art'
+import { HalfGiftArt, PairGiftArt } from '../art'
 import './motion.css'
 
 function cssVar(name: string): string {
@@ -208,12 +208,16 @@ const PARTICLES = Array.from({ length: 14 }, (_, i) => {
 export function GiftMerge({ left, right, onDone }: { left: Gift; right: Gift; onDone?: () => void }) {
   const doneRef = useLatest(onDone)
   const reduce = useReducedMotion()
+  const same = left.type === right.type
+  const [joined, setJoined] = useState(false)
   useEffect(() => {
     const t1 = window.setTimeout(() => confettiBurst(), reduce ? 0 : MERGE_HIT * 1000 + 60)
-    const t2 = window.setTimeout(() => doneRef.current?.(), reduce ? 300 : 3000)
+    const t3 = window.setTimeout(() => setJoined(true), reduce ? 0 : MERGE_HIT * 1000 + 250)
+    const t2 = window.setTimeout(() => doneRef.current?.(), reduce ? 300 : 3200)
     return () => {
       window.clearTimeout(t1)
       window.clearTimeout(t2)
+      window.clearTimeout(t3)
     }
   }, [doneRef, reduce])
 
@@ -224,19 +228,39 @@ export function GiftMerge({ left, right, onDone }: { left: Gift; right: Gift; on
       <motion.div
         className="m-merge__half m-merge__half--l"
         initial={{ x: -360, opacity: 0 }}
-        animate={mergeAnim(1)}
-        transition={t}
+        animate={same && joined ? { ...mergeAnim(1), opacity: 0 } : mergeAnim(1)}
+        transition={same && joined ? { duration: 0.2 } : t}
       >
         <HalfCard gift={left} side="left" />
       </motion.div>
       <motion.div
         className="m-merge__half m-merge__half--r"
         initial={{ x: 360, opacity: 0 }}
-        animate={mergeAnim(-1)}
-        transition={t}
+        animate={same && joined ? { ...mergeAnim(-1), opacity: 0 } : mergeAnim(-1)}
+        transition={same && joined ? { duration: 0.2 } : t}
       >
         <HalfCard gift={right} side="right" />
       </motion.div>
+      {joined && same ? (
+        <motion.div
+          className="m-merge__pair"
+          initial={{ scale: 0.3, opacity: 0 }}
+          animate={{ scale: [0.3, 1.25, 1], opacity: 1 }}
+          transition={{ duration: 0.5, ease: 'easeOut' }}
+        >
+          <PairGiftArt type={left.type} size={180} />
+          <span className="m-merge__name">{left.name} 완성</span>
+        </motion.div>
+      ) : null}
+      {joined && !same ? (
+        <motion.div
+          className="m-merge__glow"
+          aria-hidden
+          initial={{ opacity: 0 }}
+          animate={{ opacity: [0, 0.9, 0.2, 0.8, 0.3] }}
+          transition={{ duration: 1.2 }}
+        />
+      ) : null}
       <motion.div
         className="m-merge__flash"
         initial={{ scale: 0, opacity: 0 }}

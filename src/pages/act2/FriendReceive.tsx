@@ -3,7 +3,7 @@ import { api } from '../../lib/api'
 import { giftTypeFromUrl, navigate } from '../../lib/router'
 import { getSanta, setLastToken, setPendingToken } from '../../lib/session'
 import type { Exchange } from '../../lib/types'
-import { BottomCTA, Button, Page } from '../../components/ui'
+import { BottomCTA, Button, DeptBar, Page } from '../../components/ui'
 import { NoticeUnfold } from '../../components/motion'
 import { Stamp } from '../../components/motion'
 import { GiftUnbox } from './GiftUnbox'
@@ -17,6 +17,10 @@ export default function FriendReceive({ token }: { token: string }) {
   // 링크로 들어오면 선물깡부터: unbox(선물 열기) → notice(산타 자격 통지)
   const [step, setStep] = useState<'unbox' | 'notice'>('unbox')
   const [urlGift] = useState(giftTypeFromUrl)
+
+  useEffect(() => {
+    api.openExchange(token, getSanta()?.id).catch(() => {})
+  }, [token])
 
   useEffect(() => {
     let alive = true
@@ -57,6 +61,7 @@ export default function FriendReceive({ token }: { token: string }) {
   if (step === 'unbox' && !ex?.completed) {
     return (
       <Page bg="snow">
+        <DeptBar dept="hr" />
         <GiftUnbox
           type={ex?.fromGift.type ?? urlGift}
           from={ex ? { codename: ex.fromSanta.codename, message: ex.fromGift.message } : null}
@@ -77,6 +82,7 @@ export default function FriendReceive({ token }: { token: string }) {
   if (ex.completed && ex.toGift) {
     return (
       <Page bg="snow">
+        <DeptBar dept="hr" />
         <div className="a2-body">
           <Head eyebrow="교환 완료" mood="happy" title="이미 완성된 선물입니다" sub="두 반쪽이 만나 하나의 선물이 되었습니다." />
           <Pop i={1}>
@@ -116,6 +122,7 @@ export default function FriendReceive({ token }: { token: string }) {
 
   return (
     <Page bg="snow">
+      <DeptBar dept="hr" />
       <div className="a2-body">
         <Head
           eyebrow="산타 인사팀"

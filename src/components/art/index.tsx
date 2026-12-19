@@ -1,6 +1,6 @@
 // 픽셀 아트 일러스트 (인라인 SVG, rect 그리드). export 이름과 props 는 계약 그대로.
 import { useId, type ReactElement } from 'react'
-import type { GiftType, Rarity, Tier } from '../../lib/types'
+import { GIFTS, giftImage, type GiftType, type Rarity, type Tier } from '../../lib/types'
 import { ArtSvg, Dots, Pix, Spark, type Pal } from './pix'
 
 type Size = { size?: number }
@@ -545,126 +545,12 @@ export function DonationIcon({ size = 40, item }: Size & { item: string }) {
   )
 }
 
-/* ------------------------------ 반쪽 선물 4종 ------------------------------ */
+/* ------------------------------ 반쪽 선물 8종 (피그마 PNG) ------------------------------ */
 
-const K2 = 'var(--gray-10)'
-const BL = 'var(--red-40)'
+const pixelStyle = { imageRendering: 'pixelated' } as const
 
-const MITTEN_GRID = [
-  '................',
-  '.....rrrrrr.....',
-  '....rRRRRRRr....',
-  '....RRRRRRRRr...',
-  '....RLRRRRRRr...',
-  '..rrRRRRRRRRRr..',
-  '.rRRRRRRRRRRRr..',
-  '.rRRRRKRRKRRRr..',
-  '.rRRRBRRRRBRRr..',
-  '..rRRRRRRRRRRr..',
-  '...rRRRRRRRRr...',
-  '....rRRRRRRr....',
-  '....WWWWWWWW....',
-  '....wWWwWWwW....',
-  '....WWWWWWWWSS..',
-  '....wwwwwwww.S.S',
-]
-const MITTEN_PAL: Pal = {
-  R: 'var(--red-20)', r: 'var(--red-10)', L: 'var(--red-40)', W: 'var(--white)', w: 'var(--gray-2)',
-  K: K2, B: BL, S: 'var(--gold-45)',
-}
-
-const FISH_HEAD = [
-  '................',
-  '................',
-  '......OOOOOOOCCC',
-  '....OOOOOOOOOCPP',
-  '...OOLLOOOOOOCPP',
-  '..OOLOOOOOOOOCPP',
-  '..OOOOKOOKOOOCPP',
-  '..OOOBOOOOBOOCPP',
-  '..OOOOOMMOOOOCPP',
-  '..OOOOOOOOOOOCPP',
-  '...OOOOOOOOOOCPP',
-  '....DDDDDDDDDCCC',
-  '.....DDDDDDDD...',
-  '................',
-  '................',
-  '................',
-]
-const FISH_TAIL = [
-  '................',
-  '................',
-  'CCCOOOOOOOO.....',
-  'PPCOOLLOOOOO....',
-  'PPCOOLOOOOOOO.FF',
-  'PPCOOOOKOOKOOFFF',
-  'PPCOOOBOOOOBOFFF',
-  'PPCOOOOOMMOOOFF.',
-  'PPCOOOOOOOOOOF..',
-  'PPCOOOOOOOOO....',
-  'CCCDDDDDDDD.....',
-  '................',
-  '................',
-  '................',
-  '................',
-  '................',
-]
-const FISH_PAL: Pal = {
-  O: 'var(--gold-30)', D: 'var(--gold-20)', L: 'var(--gold-60)', F: 'var(--gold-20)',
-  C: 'var(--gold-80)', P: 'var(--red-5)', K: K2, B: BL, M: K2,
-}
-
-const SOCK_GRID = [
-  '................',
-  '....WWWWWWWW....',
-  '...WwWWwWWwWW...',
-  '....WWWWWWWW....',
-  '....GGGGGGGGg...',
-  '....WWWWWWWWw...',
-  '....GGKGGKGGg...',
-  '....GBGGGGBGg...',
-  '....GGGGGGGGg...',
-  '....WWWWWWWWw...',
-  '....GGGGGGGGGGg.',
-  '....GGGGGGGGGGGg',
-  '....GLGGGGGGGGGg',
-  '....gggggggggggg',
-  '................',
-  '................',
-]
-const SOCK_PAL: Pal = {
-  G: 'var(--green-20)', g: 'var(--green-10)', L: 'var(--green-30)', W: 'var(--white)', w: 'var(--gray-2)',
-  K: K2, B: BL,
-}
-
-const BAR_GRID = [
-  '................',
-  '....DDDDDDDDC...',
-  '...DHHBBBBBBBCC.',
-  '...DHBBBBBBBBBC.',
-  '...DHBBBBBBBBCC.',
-  '...DBBKBBKBBBC..',
-  '...DBPBBBBPBBCC.',
-  '...DBBBBMMBBBC..',
-  '...DBBBBBBBBCC..',
-  '...DBBBBBBBBBC..',
-  '...DDDDDDDDDCC..',
-  '.......TTT......',
-  '.......TTT......',
-  '.......TTT......',
-  '.......ttt......',
-  '................',
-]
-const BAR_PAL: Pal = {
-  D: 'var(--red-5)', B: 'var(--gold-10)', H: 'var(--gold-20)', C: 'var(--gold-80)',
-  K: K2, M: K2, P: BL, T: 'var(--gold-60)', t: 'var(--gold-30)',
-}
-
-const GIFT_LABEL: Record<GiftType, string> = {
-  mitten: '벙어리장갑 한 짝',
-  bungeoppang: '붕어빵 반 마리',
-  sock: '수면양말 한 짝',
-  ssangssangbar: '쌍쌍바 반쪽',
+function giftLabel(type: GiftType) {
+  return GIFTS.find((g) => g.type === type)?.name ?? '반쪽 선물'
 }
 
 export function HalfGiftArt({
@@ -676,37 +562,40 @@ export function HalfGiftArt({
   size?: number
   side?: 'left' | 'right'
 }) {
-  let grid: string[]
-  let pal: Pal
-  let flip = side === 'right'
-  switch (type) {
-    case 'mitten':
-      grid = MITTEN_GRID
-      pal = MITTEN_PAL
-      break
-    case 'bungeoppang':
-      grid = side === 'right' ? FISH_TAIL : FISH_HEAD
-      pal = FISH_PAL
-      flip = false
-      break
-    case 'sock':
-      grid = SOCK_GRID
-      pal = SOCK_PAL
-      break
-    default:
-      grid = BAR_GRID
-      pal = BAR_PAL
-  }
-  const cls = side === 'right' ? 'a-float-b' : 'a-float'
   return (
-    <span style={{ display: 'inline-block', lineHeight: 0, transform: flip ? 'scaleX(-1)' : undefined }}>
-      <ArtSvg w={16} h={16} size={size} className="art-half" label={GIFT_LABEL[type]}>
-        <g className={cls}>
-          <Pix grid={grid} pal={pal} />
-        </g>
-        <Spark x={flip ? 13 : 2} y={2} delay={0} />
-        <Spark x={flip ? 2 : 13} y={13} delay={0.7} color="var(--red-40)" />
-      </ArtSvg>
+    <span
+      className={side === 'right' ? 'a-float-b' : 'a-float'}
+      style={{ display: 'inline-block', lineHeight: 0, width: size, height: size }}
+    >
+      <img
+        src={giftImage(type, 'half')}
+        alt={giftLabel(type)}
+        width={size}
+        height={size}
+        draggable={false}
+        style={{
+          ...pixelStyle,
+          width: size,
+          height: size,
+          objectFit: 'contain',
+          transform: side === 'right' ? 'scaleX(-1)' : undefined,
+        }}
+      />
+    </span>
+  )
+}
+
+export function PairGiftArt({ type, size = 120 }: { type: GiftType; size?: number }) {
+  return (
+    <span style={{ display: 'inline-block', lineHeight: 0, width: size, height: size }}>
+      <img
+        src={giftImage(type, 'pair')}
+        alt={`${giftLabel(type)} 한 쌍`}
+        width={size}
+        height={size}
+        draggable={false}
+        style={{ ...pixelStyle, width: size, height: size, objectFit: 'contain' }}
+      />
     </span>
   )
 }
