@@ -6,6 +6,7 @@ import { api } from '../../lib/api'
 import { navigate } from '../../lib/router'
 import { getSanta } from '../../lib/session'
 import { Pop, Bob, Sparkles, CountUp } from './fx'
+import Resume from '../act3/Resume'
 import './Landing.css'
 
 const ROWS: [string, string][] = [
@@ -20,6 +21,8 @@ export default function Landing() {
   const [count, setCount] = useState<number | null>(null)
   const [wink, setWink] = useState(false)
   const santa = getSanta()
+  // 다시 접속한 산타는 이어하기 화면부터 (처음부터 다시 누르면 기존 첫 화면)
+  const [resume, setResume] = useState(() => !!santa)
 
   useEffect(() => {
     let seen = false
@@ -46,6 +49,8 @@ export default function Landing() {
       window.clearInterval(id)
     }
   }, [])
+
+  if (resume) return <Resume onRestart={() => setResume(false)} />
 
   const apply = () => {
     const name = nickname.trim()

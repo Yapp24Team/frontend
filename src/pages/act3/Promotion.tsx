@@ -7,11 +7,13 @@ import { Stamp, confettiBurst } from '../../components/motion'
 import { SantaMascot } from '../../components/art'
 import { Pop, Float, Sparkles } from './fx'
 import './Promotion.css'
+import { useProgress } from './progress'
 
 const APPROVERS = ['담당', '인사팀장', '산타 본부장']
 
 export default function Promotion() {
   const santa = getSanta()
+  useProgress(santa ? '/promotion' : null)
   const cardRef = useRef<HTMLDivElement>(null)
   const [saving, setSaving] = useState(false)
 

@@ -5,12 +5,14 @@ import { getGift, getSanta, setLastToken } from '../../lib/session'
 import type { Exchange, TrackedExchange } from '../../lib/types'
 import { BottomCTA, Button, DeptBar, Page, toast } from '../../components/ui'
 import { NoticeUnfold } from '../../components/motion'
+import { useProgress } from '../act3/progress'
 import { EmptyState, Head, Pop, Wait, stripNoticeTitle } from './shared'
 import { Tracker } from './send/Tracker'
 import './send/send.css'
 
 export default function Share({ token }: { token: string }) {
   const santa = getSanta()
+  useProgress(santa ? `/share/${token}` : null)
   const [ex, setEx] = useState<Exchange | null>(null)
   const [noticeOpen, setNoticeOpen] = useState(false)
   const [track, setTrack] = useState<TrackedExchange | null>(null)

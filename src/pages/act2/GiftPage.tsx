@@ -8,6 +8,7 @@ import { Head, MESSAGE_EXAMPLES, Pop, Wait, errMsg } from './shared'
 import { GiftGrid, LetterPreview } from './send/GiftGrid'
 import { PostOffice } from './send/PostOffice'
 import './send/send.css'
+import { useProgress } from '../act3/progress'
 
 const REASONS = ['연애 공백 3년 이상', '크리스마스 계획 없음 확인', '단톡방 커플 사진에 반응 없음']
 
@@ -15,6 +16,7 @@ type Tab = 'friend' | 'post'
 
 export default function GiftPage() {
   const santa = getSanta()
+  useProgress(santa ? '/gift' : null)
   const [type, setType] = useState<GiftType | null>(null)
   const [message, setMessage] = useState('')
   const [tab, setTab] = useState<Tab>('friend')

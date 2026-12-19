@@ -7,6 +7,8 @@ import { BottomCTA, Button, DeptBar, Page } from '../../components/ui'
 import { GiftMerge, NoticeUnfold, Stamp, confettiBurst } from '../../components/motion'
 import { CountUp, EmptyState, Head, Pop, Sparkles, Wait, stripNoticeTitle } from './shared'
 import { HalfGiftArt, PairGiftArt } from '../../components/art'
+import { getSanta } from '../../lib/session'
+import { useProgress } from '../act3/progress'
 
 export default function Merged({ token }: { token: string }) {
   const [ex, setEx] = useState<Exchange | null>(null)
@@ -14,6 +16,8 @@ export default function Merged({ token }: { token: string }) {
   const [merged, setMerged] = useState(false)
   const [tries, setTries] = useState(0)
   const [step, setStep] = useState<'gift' | 'next'>('gift')
+  // 이어하기: 합체 화면은 이 주소로, 떡밥 화면까지 봤으면 후원 직전(/donate)으로 저장
+  useProgress(getSanta() ? (step === 'next' ? '/donate' : `/merged/${token}`) : null)
 
   const goStep = (s: 'gift' | 'next') => {
     setStep(s)
