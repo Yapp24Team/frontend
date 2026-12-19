@@ -96,18 +96,6 @@
   font-size: var(--fs-cap);
   color: var(--red-20);
 }
-.resume-link {
-  display: block;
-  margin: 0 auto;
-  padding: 8px;
-  border: 0;
-  background: none;
-  font-family: var(--font-body);
-  font-size: var(--fs-body2);
-  color: var(--green-80);
-  text-decoration: underline;
-  cursor: pointer;
-}
 .resume-cta {
   display: grid;
   gap: 8px;

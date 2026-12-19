@@ -1,7 +1,6 @@
 import { motion } from 'motion/react'
 import { getSanta } from '../../lib/session'
 import { navigate } from '../../lib/router'
-import { paths } from '../../lib/routes'
 import { Page, Button, BottomCTA, DeptBar } from '../../components/ui'
 import { SantaMascot } from '../../components/art'
 import { Pop, Float } from './fx'
@@ -66,12 +65,6 @@ export default function Resume({ onRestart }: { onRestart: () => void }) {
               })}
             </ol>
           </section>
-        </Pop>
-
-        <Pop delay={0.3}>
-          <button className="resume-link" onClick={() => navigate(paths.plaza)}>
-            산타 광장 구경하기
-          </button>
         </Pop>
       </div>
 
