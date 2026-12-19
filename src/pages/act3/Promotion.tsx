@@ -1,6 +1,6 @@
-import { useEffect, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { confettiBurst } from '../../components/motion/confetti'
-import { Btn, Cta, Notice, Scene, Txt } from '../../components/scene'
+import { Ani, Btn, Cta, Notice, Scene, Txt } from '../../components/scene'
 import { navigate } from '../../lib/router'
 import { paths } from '../../lib/routes'
 import { getSanta } from '../../lib/session'
@@ -14,10 +14,15 @@ export default function Promotion() {
   const ok = !!santa?.promoted
   useProgress(ok ? paths.promotion : null)
   useEffect(() => {
-    if (!ok) return navigate(paths.recruit, true)
-    const t = window.setTimeout(confettiBurst, 350)
-    return () => window.clearTimeout(t)
+    if (!ok) navigate(paths.recruit, true)
   }, [ok])
+  // 도장이 쾅 찍히는 순간(재생 0.73초)에 색종이가 터진다
+  const [stamping, setStamping] = useState(false)
+  useEffect(() => {
+    if (!stamping) return
+    const t = window.setTimeout(confettiBurst, 730)
+    return () => window.clearTimeout(t)
+  }, [stamping])
   if (!santa || !ok) return null
   return (
     <Scene kind="gift">
@@ -29,6 +34,7 @@ export default function Promotion() {
           <b>{santa.nickname}</b>
           <small>2026.12.24</small>
         </div>
+        <Ani name="stamp" once onStart={() => setStamping(true)} w={120} h={130} className={`a3-stamp ${stamping ? 'is-done' : ''}`} />
       </div>
       <Txt as="h1" size={24} mt={41} tone="plum">
         {'이제 진짜 산타의 일을\n시작할 차례입니다.'}

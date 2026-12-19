@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Btn, Cta, Message, Notice, Pic, Scene, Txt, errMsg, usePreload } from '../../components/scene'
-import { api } from '../../lib/api'
+import { Ani, Btn, Cta, Message, Notice, Scene, Txt, errMsg, usePreload } from '../../components/scene'
 import { PLACES, markVisited } from '../../lib/places'
 import { navigate } from '../../lib/router'
 import { paths } from '../../lib/routes'
 import { getSanta, setSanta } from '../../lib/session'
-import { useProgress } from './progress'
+import { appoint, useProgress } from './progress'
 import './act3.css'
 
 /** UI-23 후원 선택. 후원은 정식 산타의 일이라, 아직 임시 산타면 임명장(promotion)을 먼저 받고 온다 */
@@ -21,7 +20,7 @@ export default function Donate() {
     if (id === undefined) return navigate(paths.recruit, true)
     if (official || failed) return
     let live = true
-    api.promote(id).then(
+    appoint(id).then(
       (s) => {
         if (!live) return
         setSanta({ ...s, promoted: true })
@@ -38,7 +37,7 @@ export default function Donate() {
     return failed ? (
       <Message title="임명장을 받지 못했어요" sub={failed} action="다시 시도" onAction={() => setFailed('')} />
     ) : (
-      <Message title="정식 산타로 임명하는 중" wait />
+      <Message title="정식 산타로 임명하는 중" once="certificate" />
     )
 
   const place = PLACES[pick]
@@ -54,7 +53,7 @@ export default function Donate() {
       <Txt as="h1" size={25} mt={31} tone="plum">
         진짜 선물을 전할 시간
       </Txt>
-      <Pic src="/pixel/prop/gift.webp" w={125} h={120} mt={38} />
+      <Ani name="gift-idle" w={125} h={120} mt={38} />
       <Txt size={14} mt={37} tone="plum">
         마음에 드는 후원 대상을 선택하세요.
       </Txt>

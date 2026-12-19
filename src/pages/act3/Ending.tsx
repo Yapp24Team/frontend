@@ -1,4 +1,4 @@
-import { Btn, Cta, Pic, Scene, Txt } from '../../components/scene'
+import { Ani, Btn, Cta, Scene, Txt } from '../../components/scene'
 import { visitedPlace } from '../../lib/places'
 import { navigate } from '../../lib/router'
 import { paths } from '../../lib/routes'
@@ -14,7 +14,7 @@ export default function Ending() {
   const place = visitedPlace()
   return (
     <Scene kind="gift" bg="village" mail={ok}>
-      <Pic src="/pixel/logo.webp" alt="솔로의 조건" w={334} h={111} mt={70} />
+      <Ani name="logo" alt="솔로의 조건" w={334} h={111} mt={70} />
       <div className="a3-bye">
         {place && (
           <section className="a3-thanks is-pop">

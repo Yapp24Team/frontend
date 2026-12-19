@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Btn, Cta, Scene, Txt, usePreload } from '../../components/scene'
+import { Ani, Btn, Cta, Scene, Txt, usePreload } from '../../components/scene'
 import { navigate } from '../../lib/router'
 import { paths } from '../../lib/routes'
 import { getPendingToken } from '../../lib/session'
@@ -31,9 +31,9 @@ function Cast({ page, name }: { page: number; name: string }) {
       <>
         {/* 상자가 떨어져 들썩이다 사라지면, 산타가 반쪽짜리를 들고 올라온다 */}
         <div className="ms-window">
-          <img className="ms-half-santa" src="/pixel/char/santa-gift.webp" alt="반쪽 선물을 든 산타" draggable={false} />
+          <Ani className="ms-half-santa" name="santa-gift" alt="반쪽 선물을 든 산타" w={196} h={196} />
         </div>
-        <img className="ms-box" src="/pixel/prop/gift.webp" alt="" draggable={false} />
+        <Ani className="ms-box" name="gift-idle" w={116} h={117} />
         <Say>{'예산이 부족해서…\n선물이 전부 반쪽이네.'}</Say>
       </>
     )
@@ -43,7 +43,10 @@ function Cast({ page, name }: { page: number; name: string }) {
         <Interviewer talk={String(page)} />
       </div>
       {page === 0 ? (
-        <Say>{`${name} 산타,\n자네에게 첫 번째 일을 주겠네.`}</Say>
+        <>
+          <Ani className="ms-bell" name="bell" w={64} h={62} />
+          <Say>{`${name} 산타,\n자네에게 첫 번째 일을 주겠네.`}</Say>
+        </>
       ) : (
         <>
           <div className="ms-match" role="img" aria-label="반쪽 장갑 두 개가 만나 한 켤레가 된다">
@@ -63,7 +66,7 @@ export default function Mission() {
   const santa = useHired(paths.mission)
   // run 은 다시보기 횟수. 첫 장면에서 눌러도 동작과 시간이 처음부터 다시 돈다
   const [{ page, run }, setAt] = useState({ page: 0, run: 0 })
-  usePreload('char/santa-gift.webp', 'gift/mitten-half.webp', 'gift/mitten-pair.webp', 'bg/giftroom.webp', 'prop/gift.webp', 'bg/cottage.webp')
+  usePreload('gif/santa-gift.gif', 'gift/mitten-half.webp', 'gift/mitten-pair.webp', 'bg/giftroom.webp', 'gif/gift-idle.gif', 'bg/cottage.webp')
   useEffect(() => {
     if (page === LAST) return
     const t = window.setTimeout(() => setAt({ page: page + 1, run }), PAGES[page].ms)

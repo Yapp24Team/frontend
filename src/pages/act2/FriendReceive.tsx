@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Btn, Cta, Message, Notice, Pic, Scene, Txt, usePreload } from '../../components/scene'
+import { Btn, Cta, GiftPic, Message, Notice, Scene, Txt, usePreload } from '../../components/scene'
 import { api } from '../../lib/api'
 import { nicknameOf } from '../../lib/links'
 import { giftTypeFromUrl, navigate } from '../../lib/router'
 import { paths } from '../../lib/routes'
 import { getSanta, setLastToken, setPendingToken } from '../../lib/session'
-import { giftImage, giftName, type Exchange } from '../../lib/types'
+import type { Exchange } from '../../lib/types'
 import './act2.css'
 
 /** UI-19 친구 링크 진입 */
@@ -69,7 +69,7 @@ export default function FriendReceive({ token }: { token: string }) {
   return (
     <Scene kind="gift" bg="snowpath" back={false}>
       <Notice>친구에게서 온 선물</Notice>
-      <Pic src={giftImage(type)} alt={giftName(type)} w={226} h={212} mt={164} className="is-pop" />
+      <GiftPic type={type} move="sway" w={226} h={212} mt={164} className="is-pop" />
       <Txt as="h1" size={27} mt={43} tone="plum">
         {`${from ? `${from}님이` : '친구가'}\n반쪽 선물을 보냈어요`}
       </Txt>

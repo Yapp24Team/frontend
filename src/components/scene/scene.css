@@ -51,6 +51,8 @@
   object-fit: contain;
 }
 .sc-pic > img { width: 100%; height: 100%; object-fit: contain; }
+:where(.sc-ani) { position: relative; }
+.sc-ani img { position: absolute; left: calc(var(--x) * var(--v)); top: calc(var(--y) * var(--v)); width: calc(var(--gw) * var(--v)); height: calc(var(--gh) * var(--v)); max-width: none; pointer-events: none; }
 
 .sc-notice {
   flex: none;
@@ -139,6 +141,10 @@
 .is-pop { animation: sc-pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
 .is-float { animation: sc-float 2.6s ease-in-out infinite; }
 .is-shake { animation: sc-shake 0.5s ease-in-out infinite; transform-origin: 50% 100%; }
+.is-sway { animation: sc-sway 1.14s ease-in-out infinite; transform-origin: 55% 5%; }
+.is-bounce { animation: sc-bounce 1.17s ease-out infinite; transform-origin: 50% 100%; }
+@keyframes sc-sway { 0%, 50%, 100% { transform: none; } 25% { transform: rotate(8deg); } 75% { transform: rotate(-8deg); } }
+@keyframes sc-bounce { 0%, 22%, 78%, 100% { transform: none; } 29% { transform: scale(1.1, 0.88); } 46% { transform: translateY(-24%); } 62% { transform: scale(1.12, 0.86); } 70% { transform: scale(0.96, 1.04); } }
 @keyframes sc-pop { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: none; } }
 @keyframes sc-float { 50% { transform: translateY(-5px); } }
 @keyframes sc-shake { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) scale(1.04, 0.97); } }

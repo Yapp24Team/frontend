@@ -6,14 +6,14 @@
 .in-cast { position: absolute; inset: 0; animation: in-fade 0.3s ease-out; }
 @keyframes in-fade { from { opacity: 0; } }
 
-.in-logo { position: absolute; left: 50%; top: calc(28 * var(--v)); width: calc(330 * var(--v)); transform: translateX(-50%); }
+.in-logo { position: absolute; left: 50%; top: calc(28 * var(--v)); transform: translateX(-50%); }
+.in-thermo { position: absolute; right: calc(14 * var(--u)); bottom: calc(236 * var(--u)); }
 /* 앓는 산타는 베개에 기대고 손이 이불 윗단에 걸리는 자리에 둔다 */
 .in-sick { position: absolute; left: calc(50% - 99 * var(--v)); bottom: calc(162 * var(--u)); }
 .in-wake { position: absolute; left: calc(50% - 142 * var(--v)); bottom: calc(150 * var(--u)); }
 .in-patient { position: absolute; left: calc(50% - 84 * var(--v)); bottom: calc(184 * var(--u)); }
-.in-elf { position: absolute; right: calc(8 * var(--u)); bottom: calc(42 * var(--u)); width: calc(118 * var(--v)); animation: in-elf 0.4s ease-out, in-talk 0.3s ease-in-out 0.5s 5; }
+.in-elf { position: absolute; right: calc(8 * var(--u)); bottom: calc(42 * var(--u)); animation: in-elf 0.4s ease-out; }
 @keyframes in-elf { from { transform: translateX(60px); opacity: 0; } }
-@keyframes in-talk { 50% { transform: translateY(-3px) rotate(-1.5deg); } }
 
 /* 말풍선: 엘프가 먼저 말하고 산타가 답한다 */
 .in-say {

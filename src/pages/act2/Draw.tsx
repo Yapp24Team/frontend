@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Btn, Cta, Message, Notice, Pic, Scene, Txt, errMsg, toast, usePreload } from '../../components/scene'
+import { Ani, Btn, Cta, GiftPic, Message, Notice, Scene, Txt, errMsg, toast, usePreload } from '../../components/scene'
 import { api } from '../../lib/api'
 import { openLink } from '../../lib/links'
 import { navigate } from '../../lib/router'
 import { paths } from '../../lib/routes'
 import { getSanta, setLastToken, setPendingToken } from '../../lib/session'
-import { giftImage, giftName } from '../../lib/types'
+import { giftName } from '../../lib/types'
 import { clearProgress, useProgress } from '../act3/progress'
 import './act2.css'
 
@@ -116,7 +116,7 @@ export default function Draw({ token }: { token?: string }) {
     return (
       <Scene kind="gift" bg="giftroom">
         <Notice>반쪽 선물을 뽑아보세요!</Notice>
-        <Pic src="/pixel/prop/gift.webp" alt="선물 상자" w={210} h={203} mt={205} className="is-float" />
+        <Ani name="gift-idle" alt="선물 상자" w={210} h={203} mt={205} />
         <Txt as="h1" size={27} mt={55} tone="plum">
           어떤 선물이 나올까?
         </Txt>
@@ -135,7 +135,7 @@ export default function Draw({ token }: { token?: string }) {
     return (
       <Scene kind="gift" bg="giftroom" back={false}>
         <Notice>선물 개봉 중</Notice>
-        <Pic src="/pixel/prop/gift.webp" alt="열리는 선물 상자" w={208} h={201} mt={177} className="is-shake" />
+        <Ani name="gift-idle" alt="열리는 선물 상자" w={208} h={201} mt={177} className="is-shake" />
         <Txt as="h1" size={30} mt={60} tone="accent">
           두근두근!
         </Txt>
@@ -149,7 +149,7 @@ export default function Draw({ token }: { token?: string }) {
   return (
     <Scene kind="gift" bg="cottage" mail>
       <Notice>NEW GIFT!</Notice>
-      <Pic src={giftImage(type)} alt={name} w={238} h={223} mt={172} className="is-pop" />
+      <GiftPic type={type} move="bounce" w={238} h={223} mt={172} className="is-pop" />
       <Txt as="h1" size={27} mt={38} tone="plum">
         {name}
       </Txt>

@@ -4,7 +4,7 @@ import { navigate } from '../../lib/router'
 import { paths } from '../../lib/routes'
 import { getSanta } from '../../lib/session'
 import { giftImage, type Inbox as InboxData, type TrackStatus } from '../../lib/types'
-import { Btn, Cta, Message, Notice, Scene, errMsg } from '../../components/scene'
+import { Ani, Btn, Cta, Message, Notice, Scene, errMsg } from '../../components/scene'
 import { localSent } from '../../lib/links'
 import { markSeen, readSeen } from '../../lib/mail'
 import { resumeTarget } from '../act3/progress'
@@ -83,7 +83,7 @@ export default function Inbox() {
 
         {box.received.length === 0 && box.sent.length === 0 && (
             <section className="ib-sec ib-emptybox">
-              <img className="ib-gift" src="/pixel/prop/gift.webp" alt="" />
+              <Ani name="stocking-sway" w={84} h={92} />
               <p className="ib-empty">아직 조용해요. 짝을 찾을 첫 반쪽을 보내볼까요?</p>
             </section>
         )}

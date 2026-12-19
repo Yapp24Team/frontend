@@ -1,7 +1,9 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { Ani, type AniName } from './Ani'
 import { Corner } from './Corner'
 import './scene.css'
 
+export { Ani, GiftPic } from './Ani'
 export { toast } from './toast'
 
 const v = (o: Record<string, number | string | undefined>) => o as CSSProperties
@@ -124,11 +126,11 @@ export function Cta({ children, bottom }: { children: ReactNode; bottom?: number
   )
 }
 
-/** 안내 한 장: 불러오는 중, 오류, 빈 상태 */
-export function Message(props: { title: string; sub?: string; action?: string; onAction?: () => void; wait?: boolean }) {
+/** 안내 한 장: 불러오는 중(선물 상자), 오류와 빈 상태(놀란 산타) */
+export function Message(props: { title: string; sub?: string; action?: string; onAction?: () => void; wait?: boolean; once?: AniName }) {
   return (
     <Scene kind="gift" bg="snowpath">
-      <Pic src="/pixel/prop/gift.webp" w={208} h={201} mt={269} className={props.wait ? 'is-shake' : ''} />
+      <Ani name={props.once ?? (props.wait ? 'gift-idle' : 'santa-shock')} once={!!props.once} w={208} h={201} mt={269} />
       <Txt as="h1" size={24} mt={50} tone="plum">
         {props.title}
       </Txt>

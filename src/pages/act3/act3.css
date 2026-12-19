@@ -3,6 +3,10 @@
 .a3-cert span { color: var(--red); font-size: calc(19 * var(--v)); }
 .a3-cert b { margin-top: calc(9 * var(--v)); font-size: calc(26 * var(--v)); line-height: 1.2; }
 .a3-cert small { margin-top: calc(6 * var(--v)); font-size: calc(12 * var(--v)); }
+/* 임명장 아래 인장 자리에 도장을 찍고 사라진다 */
+.a3-stamp { position: absolute; left: calc(50% - 60 * var(--v)); bottom: 12%; }
+.a3-stamp.is-done { animation: a3-stamp 0.3s 1.4s forwards; }
+@keyframes a3-stamp { to { opacity: 0; transform: translateY(-30px); } }
 
 /* UI-23 후원 대상 */
 .a3-places { display: grid; gap: calc(16 * var(--v)); width: 100%; margin-top: calc(35 * var(--v)); }

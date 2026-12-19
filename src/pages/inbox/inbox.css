@@ -5,7 +5,6 @@
 .ib-h { margin: 0 0 2px; color: var(--accent-2); font-size: 17px; font-weight: 400; }
 .ib-empty { font-size: 14px; text-align: center; }
 .ib-emptybox { align-items: center; padding: 24px 14px; }
-.ib-emptybox .ib-gift { width: 72px; height: 72px; }
 .ib-card { display: flex; flex-direction: column; gap: 6px; }
 .ib-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--white); text-align: left; }
 .ib-gift { flex: none; width: 44px; height: 44px; object-fit: contain; }

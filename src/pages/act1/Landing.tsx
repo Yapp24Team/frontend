@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Btn, Cta, Pic, Scene, Txt, usePreload } from '../../components/scene'
+import { Ani, Btn, Cta, Pic, Scene, Txt, usePreload } from '../../components/scene'
 import { navigate } from '../../lib/router'
 import { paths } from '../../lib/routes'
 import { getSanta } from '../../lib/session'
@@ -35,7 +35,7 @@ export default function Landing() {
       <Txt size={19} mt={44} tone="accent">
         NORTH POLE / HIRING
       </Txt>
-      <Pic src="/pixel/logo.webp" alt="솔로의 조건" w={340} h={113} mt={13} />
+      <Ani name="logo" alt="솔로의 조건" w={340} h={113} mt={13} />
       <Pic src="/pixel/char/santa-clipboard.webp" alt="지원서를 든 산타" w={162} h={187} mt={33} className="is-float" />
       <Txt as="h1" size={32} mt={33}>
         임시 산타 구함

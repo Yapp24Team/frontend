@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Btn, Cta, Message, Notice, Pic, Scene, Txt, toast, usePreload } from '../../components/scene'
+import { Ani, Btn, Cta, GiftPic, Message, Notice, Scene, Txt, toast, usePreload } from '../../components/scene'
 import { api } from '../../lib/api'
 import { withObject } from '../../lib/links'
 import { navigate, shareUrl } from '../../lib/router'
 import { paths } from '../../lib/routes'
 import { getSanta, setLastToken } from '../../lib/session'
 import { shareOrCopy } from '../../lib/share'
-import { giftImage, giftName, type Exchange } from '../../lib/types'
+import { giftName, type Exchange } from '../../lib/types'
 import { useProgress } from '../act3/progress'
 import './act2.css'
 
@@ -66,8 +66,8 @@ export default function Share({ token }: { token: string }) {
     <Scene kind="gift" bg="snowpath" mail>
       <Notice>친구에게 선물 보내기</Notice>
       <section className="a2-card">
-        <Pic src="/pixel/logo.webp" alt="솔로의 조건" w={226} h={75} />
-        <Pic src={giftImage(type)} alt={giftName(type)} w={180} h={157} mt={25} />
+        <Ani name="logo" alt="솔로의 조건" w={226} h={75} />
+        <GiftPic type={type} move="sway" w={180} h={157} mt={25} />
         <Txt as="h1" size={19} mt={23} tone="plum">
           {line}
         </Txt>

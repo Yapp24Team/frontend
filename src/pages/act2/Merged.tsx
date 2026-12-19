@@ -8,7 +8,7 @@ import { navigate } from '../../lib/router'
 import { paths } from '../../lib/routes'
 import { getSanta, setSanta } from '../../lib/session'
 import { giftImage, giftName, type Exchange } from '../../lib/types'
-import { useProgress } from '../act3/progress'
+import { appoint, useProgress } from '../act3/progress'
 import './act2.css'
 
 type View = { ex: Exchange; names: [string, string] }
@@ -21,7 +21,7 @@ export default function Merged({ token }: { token: string }) {
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [tries, setTries] = useState(0)
-  usePreload('bg/market.webp', 'bg/cottage.webp', 'card/appointment.webp')
+  usePreload('bg/market.webp', 'bg/cottage.webp', 'card/appointment.webp', 'gif/certificate.gif', 'gif/stamp.gif')
 
   useEffect(() => {
     let alive = true
@@ -84,7 +84,7 @@ export default function Merged({ token }: { token: string }) {
     }
   }
   const promote = run(async () => {
-    const s = await api.promote(id!)
+    const s = await appoint(id!)
     setSanta({ ...s, promoted: true })
     return paths.promotion
   })
@@ -98,6 +98,8 @@ export default function Merged({ token }: { token: string }) {
       </Btn>
     </Cta>
   )
+
+  if (matched && busy) return <Message title="정식 산타로 임명하는 중" once="certificate" />
 
   if (matched)
     return (
@@ -123,7 +125,7 @@ export default function Merged({ token }: { token: string }) {
         </Txt>
         {member ? (
           <Cta>
-            <Btn onClick={promote} busy={busy} enter>
+            <Btn onClick={promote} enter>
               정식 산타 임명장 받기
             </Btn>
           </Cta>

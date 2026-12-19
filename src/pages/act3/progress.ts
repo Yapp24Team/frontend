@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { api } from '../../lib/api'
 import { legacyPath } from '../../lib/router'
 import { paths } from '../../lib/routes'
 import { getLastToken, getSanta } from '../../lib/session'
@@ -43,3 +44,7 @@ export function clearProgress() {
     }
   }
 }
+
+/** 정식 산타로 임명한다. 임명장이 펼쳐지는 동작(1.4초)은 다 보여준다 */
+export const appoint = (id: number) =>
+  Promise.all([api.promote(id), new Promise((r) => window.setTimeout(r, 1400))]).then(([s]) => s)

@@ -111,7 +111,7 @@
 
 /* UI-13 사원증, UI-22 임명장: 그림 위에 글자를 얹는다 */
 .card { position: relative; flex: none; width: calc(var(--w) * var(--v)); margin-top: calc(var(--mt) * var(--v)); }
-.card img { width: 100%; }
+.card > img { width: 100%; }
 .card > div { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .card b { font-weight: 400; overflow-wrap: anywhere; }
 .a1-id > div { left: calc(172 * var(--v)); top: calc(125 * var(--v)); width: calc(137 * var(--v)); height: calc(108 * var(--v)); background: var(--cream); gap: calc(6 * var(--v)); }
