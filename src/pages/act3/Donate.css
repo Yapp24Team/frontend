@@ -86,3 +86,4 @@
   color: var(--green-20);
   word-break: keep-all;
 }
+.donate-shop { width: 100%; font: inherit; cursor: pointer; border-color: var(--red-20); }

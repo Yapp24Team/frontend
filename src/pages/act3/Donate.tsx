@@ -8,6 +8,7 @@ import { SantaMascot } from '../../components/art'
 import { Pop, Float } from './fx'
 import './Donate.css'
 import { useProgress } from './progress'
+import GiftShop from './GiftShop'
 
 // 외부 후원처. 제휴 관계 아님. 이름만 글자로 쓴다.
 const PLACES = [
@@ -31,12 +32,14 @@ export default function Donate() {
   const santa = getSanta()
   useProgress(santa ? '/donate' : null)
   const [loading, setLoading] = useState(false)
+  const [shop, setShop] = useState(false)
 
   useEffect(() => {
     if (!santa) navigate('/', true)
   }, [santa])
 
   if (!santa) return null
+  if (shop) return <GiftShop santa={santa} onBack={() => setShop(false)} />
 
   const promote = async () => {
     setLoading(true)
@@ -72,9 +75,20 @@ export default function Donate() {
           </Pop>
           <Pop delay={0.08}>
             <h1 className="donate-title">오늘 밤 진짜 선물을 배달할 곳</h1>
-            <p className="donate-desc">아래 두 곳 중 마음 가는 곳에서 배달 실적을 채워 주십시오.</p>
+            <p className="donate-desc">아래에서 마음 가는 곳을 골라 배달 실적을 채워 주십시오.</p>
           </Pop>
         </header>
+
+        <Pop delay={0.15}>
+          <button type="button" className="donate-place donate-shop" onClick={() => setShop(true)}>
+            <img className="donate-place-img" src="/figma/prop-giftbox.png" alt="" />
+            <span className="donate-place-text">
+              <b>기프티콘으로 바로 배달하기</b>
+              <span>100원부터 핫팩·양말을 사면 브랜드가 단체로 보내 드립니다</span>
+            </span>
+            <span className="donate-place-go">추천</span>
+          </button>
+        </Pop>
 
         <ul className="donate-places">
           {PLACES.map((p, i) => (
