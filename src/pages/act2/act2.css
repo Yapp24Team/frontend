@@ -645,3 +645,32 @@
   text-align: center;
   word-break: keep-all;
 }
+
+/* 공유 화면: 통지서 미리보기(4줄) + 전체 보기 */
+.a2-notice--clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.a2-more {
+  display: block;
+  margin: 10px auto 0;
+  padding: 6px 10px;
+  border: 0;
+  background: none;
+  font-family: var(--font-body);
+  font-size: var(--fs-cap);
+  color: var(--red-20);
+  cursor: pointer;
+}
+.a2-link-label {
+  margin: 0;
+  font-size: var(--fs-body2);
+  color: var(--gold-60);
+  text-align: center;
+}
+/* NoticeUnfold 종이가 봉투가 접힌 뒤 위로 90px 올라와 윗 내용을 가리는 것 보정 */
+.a2-notice-gap {
+  padding-top: 66px;
+}

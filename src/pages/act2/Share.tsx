@@ -5,12 +5,13 @@ import { getGift, getSanta, setLastToken } from '../../lib/session'
 import type { Exchange } from '../../lib/types'
 import { BottomCTA, Button, Page, toast } from '../../components/ui'
 import { NoticeUnfold } from '../../components/motion'
-import { Dots, EmptyState, Head, Mascot, Pop, Wait, errMsg, stripNoticeTitle } from './shared'
+import { Dots, EmptyState, Head, Pop, Wait, errMsg, stripNoticeTitle } from './shared'
 
 export default function Share({ token }: { token: string }) {
   const santa = getSanta()
   const [ex, setEx] = useState<Exchange | null>(null)
   const [hqBusy, setHqBusy] = useState(false)
+  const [noticeOpen, setNoticeOpen] = useState(false)
   const [failed, setFailed] = useState(false)
   const [tries, setTries] = useState(0)
   const alive = useRef(true)
@@ -112,15 +113,22 @@ export default function Share({ token }: { token: string }) {
           eyebrow="STEP 3. 제보 완료"
           mood="happy"
           title="통지서가 준비되었습니다"
-          sub={`${friend}님께 아래 링크를 보내 주십시오. 읽는 순간 취소는 불가합니다.`}
         />
 
-        <NoticeUnfold title="솔로 제보 통지서">
-          <p className="a2-notice">{ex.notice ? stripNoticeTitle(ex.notice) : '통지서를 작성하지 못했습니다.'}</p>
-        </NoticeUnfold>
+        <div className="a2-notice-gap">
+          <NoticeUnfold title="솔로 제보 통지서">
+            <p className={`a2-notice${noticeOpen ? '' : ' a2-notice--clamp'}`}>
+              {ex.notice ? stripNoticeTitle(ex.notice) : '통지서를 작성하지 못했습니다.'}
+            </p>
+            <button type="button" className="a2-more" onClick={() => setNoticeOpen((v) => !v)}>
+              {noticeOpen ? '접기 ▴' : '통지서 전체 보기 ▾'}
+            </button>
+          </NoticeUnfold>
+        </div>
 
         <Pop i={4}>
           <div className="a2-stack">
+            <p className="a2-link-label">{friend}님께 이 링크를 보내 주십시오</p>
             <div className="a2-link">{link}</div>
             <Button full color="red" onClick={copy}>
               링크 복사
@@ -135,10 +143,9 @@ export default function Share({ token }: { token: string }) {
 
         <Pop i={5}>
           <div className="a2-wait">
-            <Mascot mood="sad" size={64} />
             <Dots />
             <strong>{friend}님의 반쪽을 기다리는 중</strong>
-            <span>친구가 답례하면 자동으로 선물이 완성됩니다. (5초마다 확인 중)</span>
+            <span>답례하면 자동으로 선물이 완성됩니다</span>
           </div>
         </Pop>
       </div>

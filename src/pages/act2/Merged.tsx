@@ -103,11 +103,12 @@ export default function Merged({ token }: { token: string }) {
             </motion.div>
 
             {ex.counterNotice ? (
-              <NoticeUnfold title="맞제보 통지서">
-                <p className="a2-notice">{stripNoticeTitle(ex.counterNotice)}</p>
-              </NoticeUnfold>
+              <div className="a2-notice-gap">
+                <NoticeUnfold title="맞제보 통지서">
+                  <p className="a2-notice">{stripNoticeTitle(ex.counterNotice)}</p>
+                </NoticeUnfold>
+              </div>
             ) : null}
-
           </>
         ) : null}
       </div>
