@@ -83,8 +83,8 @@ export default function Donate() {
           <button type="button" className="donate-place donate-shop" onClick={() => setShop(true)}>
             <img className="donate-place-img" src="/figma/prop-giftbox.png" alt="" />
             <span className="donate-place-text">
-              <b>기프티콘으로 바로 배달하기</b>
-              <span>100원부터 핫팩·양말을 사면 브랜드가 단체로 보내 드립니다</span>
+              <b>물품으로 직접 배달하기</b>
+              <span>쇼핑몰에서 핫팩·양말을 사서 단체로 보내고 인증하기</span>
             </span>
             <span className="donate-place-go">추천</span>
           </button>

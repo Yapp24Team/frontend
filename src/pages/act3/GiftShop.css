@@ -114,3 +114,42 @@
 
 .gs-note { margin: 12px 0 0; font-size: var(--fs-cap); line-height: 1.5; color: var(--gray-7); }
 .gs-mock { margin: 0; text-align: center; font-size: var(--fs-cap); color: var(--gray-7); line-height: 1.5; }
+
+.gs-bill { display: flex; flex-direction: column; gap: 10px; }
+.gs-step-no { margin: 0; font-weight: 800; font-size: var(--fs-body1); color: var(--red-20); }
+.gs-address {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--white);
+  border: 1px dashed var(--gold-80);
+  border-radius: var(--radius-s);
+  font-size: var(--fs-body2);
+  line-height: 1.5;
+  user-select: all;
+}
+.gs-note--top { margin: 0; }
+.gs-shop {
+  display: block;
+  padding: 14px;
+  border-radius: var(--radius-m);
+  background: var(--green-20);
+  color: var(--white);
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+.gs-upload {
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  padding: 10px;
+  border: 2px dashed var(--red-20);
+  border-radius: var(--radius-m);
+  background: var(--white);
+  color: var(--red-20);
+  font-weight: 700;
+  cursor: pointer;
+}
+.gs-upload input { display: none; }
+.gs-shot { display: block; max-width: 100%; max-height: 240px; margin: 12px auto 0; border-radius: var(--radius-s); }
+.gs-upload .gs-shot { margin: 0; }
