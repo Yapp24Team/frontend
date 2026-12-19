@@ -1,4 +1,4 @@
-import type { Exchange, Gift, GiftType, Inbox, Ornament, OrnamentShape, Santa, Statue, TrackedExchange, Tree } from './types'
+import type { Exchange, Gift, GiftType, Inbox, QA, Ornament, OrnamentShape, Santa, Statue, TrackedExchange, Tree } from './types'
 
 // 배포에서는 vercel.json rewrite가, 로컬에서는 vite proxy가 /api를 백엔드로 넘긴다
 const BASE = import.meta.env.VITE_API_BASE ?? ''
@@ -25,8 +25,8 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
 }
 
 export const api = {
-  createSanta: (nickname: string, linkToken?: string) =>
-    req<Santa>('POST', '/santas', { nickname, linkToken }),
+  createSanta: (nickname: string, answers: QA[], linkToken?: string) =>
+    req<Santa>('POST', '/santas', { nickname, answers, linkToken }),
   createArt: (santaId: number, prompt: string) =>
     req<{ type: string }>('POST', '/art', { santaId, prompt }),
   artStatus: (id: string) => req<{ status: 'pending' | 'ready' | 'failed' }>('GET', `/art/${id}`),

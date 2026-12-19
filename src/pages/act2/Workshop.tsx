@@ -74,7 +74,7 @@ export default function Workshop({ artId }: { artId?: string }) {
         {!artId && <input className="iv-name" aria-label="만들고 싶은 선물" placeholder="예) 빨간 목도리를 한 눈사람"
           value={prompt} onChange={(e) => setPrompt(e.target.value)} maxLength={80} disabled={busy} />}
         <Txt size={13} mt={14} tone="plum">
-          {waiting ? '잠시만 기다려 주세요.' : artId ? '친구가 상자를 열면 그림이 완성돼요.' : 'AI가 그릴 선물만 적어 주세요. 개인정보는 빼 주세요.'}
+          {waiting ? '잠시만 기다려 주세요.' : artId ? '친구가 상자를 열면 그림이 완성돼요.' : 'AI가 그릴 선물만 적어 주세요.\n개인정보는 빼 주세요.'}
         </Txt>
       </section>
       {!waiting && <Cta>

@@ -101,7 +101,7 @@ export default function Mission() {
         </Txt>
         <Cta bottom={30}>
           <Btn onClick={() => navigate(token ? paths.open(token) : paths.draw)} enter>
-            선물 뽑으러 가기
+            선물 만들러 가기
           </Btn>
         </Cta>
       </section>

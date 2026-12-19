@@ -6,7 +6,7 @@ import Intro from './pages/intro/Intro'
 import Landing from './pages/act1/Landing'
 import Apply from './pages/act1/Apply'
 import Mission from './pages/act1/Mission'
-import { Hired } from './pages/act1/Result'
+import { Hired, Report } from './pages/act1/Result'
 import Workshop from './pages/act2/Workshop'
 import Draw from './pages/act2/Draw'
 import Share from './pages/act2/Share'
@@ -24,7 +24,7 @@ const ROUTES: [pattern: string, render: (p: Record<string, string>) => ReactElem
   [paths.story, () => (getSanta() ? <Redirect to={paths.recruit} /> : <Intro />)],
   [paths.recruit, () => <Landing />],
   [paths.interview, () => <Apply />],
-  [paths.result, () => <Redirect to={paths.hired} />],
+  [paths.result, () => <Report />],
   [paths.hired, () => <Hired />],
   [paths.mission, () => <Mission />],
   [paths.retry(':token'), (p) => <Draw key={`retry-${p.token}`} retryToken={p.token} />],

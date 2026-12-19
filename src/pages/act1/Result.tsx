@@ -1,6 +1,6 @@
 import { useEffect, type CSSProperties } from 'react'
 import { confettiBurst } from '../../components/motion/confetti'
-import { Btn, Cta, Scene, Txt } from '../../components/scene'
+import { Btn, Cta, Gif, Scene, Txt, usePreload } from '../../components/scene'
 import { navigate } from '../../lib/router'
 import { paths } from '../../lib/routes'
 import { getSanta } from '../../lib/session'
@@ -17,6 +17,48 @@ export function useHired(path: string): Santa | null {
     if (!ok) navigate(paths.recruit, true)
   }, [ok])
   return santa
+}
+
+const grade = (n: number) => (n >= 85 ? '면역력 우수' : n >= 70 ? '면역력 양호' : '면역력 보통')
+
+/** UI-12 면접 결과 */
+export function Report() {
+  const santa = useHired(paths.result)
+  usePreload('card/id-card.webp', 'bg/workshop.webp', 'char/santa-interviewer.webp', 'char/santa-interviewer-hand.webp')
+  if (!santa) return null
+  const immunity = santa.report?.immunity ?? santa.fitness
+  const metrics = santa.report?.metrics.slice(0, 3) ?? []
+  return (
+    <Scene>
+      <Txt size={19} mt={44} tone="accent">
+        SANTA REPORT
+      </Txt>
+      <Txt as="h1" size={26} mt={23}>
+        염장 면역 검사 결과
+      </Txt>
+      <Gif name="santa-stamp" alt="합격 도장을 찍는 산타" size={150} mt={53} />
+      <Txt size={72} mt={13} tone="accent" className="is-pop">
+        {immunity}%
+      </Txt>
+      <Txt size={16} mt={-5} tone="muted">
+        {grade(immunity)}
+        {santa.report?.typeName ? ` · ${santa.report.typeName}` : ''}
+      </Txt>
+      <ul className="a1-metrics">
+        {metrics.map((m) => (
+          <li key={m.name} aria-label={`${m.name} ${m.score}점`}>
+            {m.name}
+            <i style={{ '--p': Math.max(0, Math.min(100, m.score)) } as CSSProperties} />
+          </li>
+        ))}
+      </ul>
+      <Cta>
+        <Btn onClick={() => navigate(paths.hired)} enter>
+          합격 결과 확인
+        </Btn>
+      </Cta>
+    </Scene>
+  )
 }
 
 /** UI-13 임시 산타 임명 */
