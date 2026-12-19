@@ -8,11 +8,13 @@ import { Stamp, confettiBurst } from '../../components/motion'
 import { SantaMascot } from '../../components/art'
 import { Pop, Float, Sparkles } from './fx'
 import './Promotion.css'
+import { useProgress } from './progress'
 
 const APPROVERS = ['담당', '인사팀장', '산타 본부장']
 
 export default function Promotion() {
   const santa = getSanta()
+  useProgress(santa?.promoted ? paths.promotion : null)
   const cardRef = useRef<HTMLDivElement>(null)
   const [saving, setSaving] = useState(false)
 
@@ -26,7 +28,7 @@ export default function Promotion() {
       const file = new File([blob], 'santa-card.png', { type: 'image/png' })
       if (navigator.canShare?.({ files: [file] })) {
         try {
-          await navigator.share({ files: [file], title: '산타도 솔로야' })
+          await navigator.share({ files: [file], title: '솔로의 조건' })
           return
         } catch (e) {
           if (e instanceof DOMException && e.name === 'AbortError') return
@@ -45,7 +47,7 @@ export default function Promotion() {
 
   useEffect(() => {
     if (!santa) {
-      navigate(paths.home, true)
+      navigate(paths.recruit, true)
       return
     }
     // 배달 실적을 보고하기 전에는 발령 공문을 볼 수 없다
@@ -129,8 +131,8 @@ export default function Promotion() {
         </Pop>
       </div>
       <BottomCTA>
-        <Button full onClick={() => navigate(paths.plaza)}>
-          산타 광장 가기
+        <Button full onClick={() => navigate(paths.inbox)}>
+          메시지함으로
         </Button>
       </BottomCTA>
     </Page>

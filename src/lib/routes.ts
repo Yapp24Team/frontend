@@ -1,34 +1,46 @@
 // 서비스 흐름 순서대로 적은 전체 경로. 화면 이동은 문자열 대신 이 표를 쓴다.
 //
-//   [본인]  intro → home → apply → result → gift → share ─(친구 답례)→ merged → review → donate → promotion → plaza
-//                                              └ 북극 우체국에 맡기면 바로 merged
-//   [친구]  receive → (산타가 아니면 intro → home → apply → result) → reply → merged → 이후 동일
+//   [친구가 받은 링크] shareLink ┐
+//                               ├→ story → recruit → interview → result → send → sent → review → donate → promotion
+//   [직접 들어온 사람] ─────────┘                                    └ 받은 링크가 있으면 reply → merged → review
+//
+//   sent 에서 친구가 답례하면 merged 로 넘어가고, merged 다음도 review 다.
+//   이미 산타인 사람이 story 로 오면 recruit 의 이어하기 화면으로 보낸다.
 export const paths = {
-  // 0. 프롤로그
-  intro: '/intro',
-  // 1. 채용
-  home: '/',
-  apply: '/apply',
-  // 2. 합격 통지서
+  // 0. 친구가 받은 링크 (선물깡)
+  shareLink: (token: string) => `/share/${token}`,
+  reply: (token: string) => `/share/${token}/reply`,
+  // 1. 스토리 (메인)
+  story: '/',
+  // 2. 채용 공고
+  recruit: '/recruit',
+  // 3. 산타 면접
+  interview: '/interview',
+  // 4. 합격 통지서
   result: '/result',
-  // 3. 반쪽 보내기
-  gift: '/gift',
-  share: (token: string) => `/share/${token}`,
-  receive: (token: string) => `/x/${token}`, // 친구에게 보내는 공유 링크. 이미 퍼진 링크가 있으니 바꾸지 않는다
-  reply: (token: string) => `/x/${token}/reply`,
-  // 4. 선물 완성
+  // 5. 반쪽 보내기
+  send: '/send',
+  // 6. 링크 공유, 답례 기다리기
+  sent: (token: string) => `/send/${token}`,
   merged: (token: string) => `/merged/${token}`,
-  review: (token: string) => `/merged/${token}/review`, // 정식 채용 심사 보류
-  // 5. 정식 채용
+  // 7. 정식 채용 심사 보류
+  review: '/review',
+  // 8. 후원과 발령
   donate: '/donate',
   promotion: '/promotion',
-  // 광장
+  // 언제든 들르는 곳
+  inbox: '/inbox',
   plaza: '/plaza',
 } as const
 
-/** 예전 주소 → 지금 주소 */
-export const legacyPaths: Record<string, string> = {
-  '/appointment': paths.result,
-  '/report': paths.gift,
-  '/tree': paths.plaza,
-}
+/** 예전 주소 → 지금 주소. 이미 퍼진 공유 링크(/x/:token)가 있으니 지우지 않는다 */
+export const LEGACY: [pattern: string, to: (token: string) => string][] = [
+  ['/x/:token', paths.shareLink],
+  ['/x/:token/reply', paths.reply],
+  ['/intro', () => paths.story],
+  ['/apply', () => paths.interview],
+  ['/appointment', () => paths.result],
+  ['/gift', () => paths.send],
+  ['/report', () => paths.send],
+  ['/tree', () => paths.plaza],
+]

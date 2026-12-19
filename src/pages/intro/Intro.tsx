@@ -258,7 +258,7 @@ export default function Intro() {
     } catch {
       /* 저장 실패는 무시 */
     }
-    navigate(paths.home, true)
+    navigate(paths.recruit)
   }
 
   // 글이 나오는 중에 누르면 끝까지 보여주고, 다 나온 뒤 누르면 다음 대사로

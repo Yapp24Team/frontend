@@ -16,11 +16,11 @@ export default function Result() {
 
   useEffect(() => {
     if (!santa) {
-      navigate(paths.home, true)
+      navigate(paths.recruit, true)
       return
     }
     if (!report) {
-      navigate(paths.home, true)
+      navigate(paths.recruit, true)
       return
     }
     const t = setTimeout(() => confettiBurst(), 2500)
@@ -28,7 +28,7 @@ export default function Result() {
   }, [santa, report])
 
   const token = getPendingToken()
-  const nextPath = token ? paths.reply(token) : paths.gift
+  const nextPath = token ? paths.reply(token) : paths.send
   const go = () => navigate(nextPath)
 
   useEffect(() => {

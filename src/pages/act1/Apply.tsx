@@ -34,7 +34,7 @@ export default function Apply() {
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    if (!nickname) navigate(paths.home, true)
+    if (!nickname) navigate(paths.recruit, true)
   }, [nickname])
 
   if (!nickname) return null

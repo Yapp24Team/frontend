@@ -205,9 +205,3 @@
 .plaza-statue-btn { width: 100%; border: 0; font-family: var(--font-body); cursor: pointer; }
 .plaza-sheet-fig { display: flex; justify-content: center; margin-top: -48px; margin-bottom: 8px; }
 
-/* 광장 하단: 홈과 제보 현황을 한 줄에 */
-.tp-nav {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
-}

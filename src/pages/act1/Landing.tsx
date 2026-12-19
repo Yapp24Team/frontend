@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { Page, Button, BottomCTA, TextField, DeptBar, toast } from '../../components/ui'
-import { SantaMascot, GiftIcon } from '../../components/art'
+import { GiftIcon } from '../../components/art'
 import { api } from '../../lib/api'
 import { navigate } from '../../lib/router'
 import { paths } from '../../lib/routes'
 import { getSanta } from '../../lib/session'
 import { Pop, Bob, Sparkles, CountUp } from './fx'
+import Resume from '../act3/Resume'
 import './Landing.css'
 
 const ROWS: [string, string][] = [
@@ -21,6 +22,8 @@ export default function Landing() {
   const [count, setCount] = useState<number | null>(null)
   const [wink, setWink] = useState(false)
   const santa = getSanta()
+  // 다시 접속한 산타는 이어하기 화면부터 (처음부터 다시 누르면 기존 첫 화면)
+  const [resume, setResume] = useState(() => !!santa)
 
   useEffect(() => {
     let seen = false
@@ -29,7 +32,8 @@ export default function Landing() {
     } catch {
       seen = true
     }
-    if (!seen) navigate(paths.intro, true)
+    // 공고부터 열어도 처음 온 사람은 스토리를 먼저 본다
+    if (!seen && !getSanta()) navigate(paths.story, true)
   }, [])
 
   useEffect(() => {
@@ -48,6 +52,8 @@ export default function Landing() {
     }
   }, [])
 
+  if (resume) return <Resume onRestart={() => setResume(false)} />
+
   const apply = () => {
     const name = nickname.trim()
     if (!name) {
@@ -55,7 +61,7 @@ export default function Landing() {
       return
     }
     localStorage.setItem('nickname', name)
-    navigate(paths.apply)
+    navigate(paths.interview)
   }
 
   return (
@@ -65,10 +71,9 @@ export default function Landing() {
         <Pop i={0} from="zoom">
           <div className="landing-hero">
             <Sparkles />
-            <Bob amp={8}>
-              <SantaMascot size={112} mood={wink ? 'wink' : 'idle'} />
+            <Bob amp={6}>
+              <img className={`landing-logo-img${wink ? ' is-wink' : ''}`} src="/figma/logo.png" alt="솔로의 조건" draggable={false} />
             </Bob>
-            <p className="landing-logo">산타도 솔로야</p>
           </div>
         </Pop>
 
@@ -112,32 +117,25 @@ export default function Landing() {
           </Pop>
         )}
 
-        <Pop i={3}>
-          <div className="landing-form">
-            {santa && (
-              <>
-                <button className="landing-link" onClick={() => navigate(paths.gift)}>
-                  다른 솔로 친구에게 반쪽 보내기
-                </button>
-                <button className="landing-link" onClick={() => navigate(paths.result)}>
-                  이미 임명되셨나요? 내 합격 통지서 보기
-                </button>
-              </>
-            )}
-            <button className="landing-link" onClick={() => navigate(paths.plaza)}>
-              산타 광장 구경하기
-            </button>
-            <button className="landing-link" onClick={() => navigate(paths.intro)}>
-              인트로 다시 보기
-            </button>
-          </div>
-        </Pop>
       </div>
       <BottomCTA>
-        <TextField label="지원자 성함 (닉네임)" value={nickname} onChange={setNickname} onEnter={apply} maxLength={10} placeholder="예: 이불산타" />
-        <Button full color="red" onClick={apply}>
-          지원하기
-        </Button>
+        {santa ? (
+          <>
+            <Button full color="red" onClick={() => navigate(paths.send)}>
+              솔로 친구에게 반쪽 보내기
+            </Button>
+            <Button full variant="outline" color="green" onClick={() => navigate(paths.inbox)}>
+              메시지함
+            </Button>
+          </>
+        ) : (
+          <>
+            <TextField label="지원자 성함 (닉네임)" value={nickname} onChange={setNickname} onEnter={apply} maxLength={10} placeholder="예: 이불산타" />
+            <Button full color="red" onClick={apply}>
+              지원하기
+            </Button>
+          </>
+        )}
       </BottomCTA>
     </Page>
   )

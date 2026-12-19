@@ -6,12 +6,14 @@ import { getGift, getSanta, setLastToken } from '../../lib/session'
 import type { Exchange, TrackedExchange } from '../../lib/types'
 import { BottomCTA, Button, DeptBar, Page, toast } from '../../components/ui'
 import { NoticeUnfold } from '../../components/motion'
+import { useProgress } from '../act3/progress'
 import { EmptyState, Head, Pop, Wait, stripNoticeTitle } from './shared'
 import { Tracker } from './send/Tracker'
 import './send/send.css'
 
 export default function Share({ token }: { token: string }) {
   const santa = getSanta()
+  useProgress(santa ? paths.sent(token) : null)
   const [ex, setEx] = useState<Exchange | null>(null)
   const [noticeOpen, setNoticeOpen] = useState(false)
   const [track, setTrack] = useState<TrackedExchange | null>(null)
@@ -73,7 +75,7 @@ export default function Share({ token }: { token: string }) {
 
   const share = async () => {
     try {
-      await navigator.share({ title: '산타도 솔로야', text: `[산타 인사팀] ${friend}님, 솔로로 제보되셨습니다`, url: link })
+      await navigator.share({ title: '솔로의 조건', text: `[산타 인사팀] ${friend}님, 솔로로 제보되셨습니다`, url: link })
     } catch {
       // 사용자가 공유 창을 닫은 경우
     }
@@ -143,12 +145,12 @@ export default function Share({ token }: { token: string }) {
         </Pop>
         <Pop i={6}>
           <p className="sd-next-note">
-            친구가 답례하면 '내 제보 현황'에서 합체 결과를 볼 수 있습니다. 기다리는 동안 다음 단계로 이동해 주십시오.
+            친구가 답례하면 메시지함에서 합체 결과를 볼 수 있습니다. 기다리는 동안 다음 단계로 이동해 주십시오.
           </p>
         </Pop>
       </div>
       <BottomCTA>
-        <Button full color="red" onClick={() => navigate(paths.donate)}>
+        <Button full color="red" onClick={() => navigate(paths.review)}>
           다음
         </Button>
       </BottomCTA>

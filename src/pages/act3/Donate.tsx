@@ -8,6 +8,7 @@ import { Stamp } from '../../components/motion'
 import { SantaMascot } from '../../components/art'
 import { Pop, Float } from './fx'
 import './Donate.css'
+import { useProgress } from './progress'
 
 // 외부 후원처. 제휴 관계 아님. 이름만 글자로 쓴다.
 const PLACES = [
@@ -29,10 +30,11 @@ const PLACES = [
 
 export default function Donate() {
   const santa = getSanta()
+  useProgress(santa ? paths.donate : null)
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    if (!santa) navigate(paths.home, true)
+    if (!santa) navigate(paths.recruit, true)
   }, [santa])
 
   if (!santa) return null

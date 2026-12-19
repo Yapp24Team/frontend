@@ -31,7 +31,7 @@ export default function FriendReceive({ token }: { token: string }) {
         if (!alive) return
         if (santa && e.fromSanta.id === santa.id) {
           setLastToken(token)
-          navigate(paths.share(token), true)
+          navigate(paths.sent(token), true)
           return
         }
         setFailed(false)
@@ -113,9 +113,9 @@ export default function FriendReceive({ token }: { token: string }) {
 
   const go = () => {
     if (!santa) {
-      // 지원을 마치면 이 교환으로 돌아와 답례한다. 진입 화면(인트로 스토리)부터 시작
+      // 지원을 마치면 이 교환으로 돌아와 답례한다. 메인인 스토리부터 시작
       setPendingToken(token)
-      navigate(paths.intro)
+      navigate(paths.story)
     } else {
       navigate(paths.reply(token))
     }

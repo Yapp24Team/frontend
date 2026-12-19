@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { api, ApiError } from '../../lib/api'
-import { getSanta, getLastToken } from '../../lib/session'
+import { getSanta } from '../../lib/session'
 import { navigate } from '../../lib/router'
 import { paths } from '../../lib/routes'
 import type { Ornament, OrnamentShape, Tree } from '../../lib/types'
@@ -279,7 +279,7 @@ export default function TreePage() {
                     </Button>
                   )
                 ) : (
-                  <Button full onClick={() => navigate(paths.home)}>
+                  <Button full onClick={() => navigate(paths.recruit)}>
                     산타로 지원하고 오너먼트 걸기
                   </Button>
                 )}
@@ -290,26 +290,9 @@ export default function TreePage() {
         )}
       </div>
 
-      {santa ? (
-        // 광장은 끝이 아니라 허브다. 다른 솔로 친구에게 또 보내거나 처음으로 돌아갈 수 있게 한다
+      {!santa && (
         <BottomCTA>
-          <Button full color="red" onClick={() => navigate(paths.gift)}>
-            다른 솔로 친구에게 반쪽 보내기
-          </Button>
-          <div className="tp-nav">
-            <Button full variant="outline" color="green" onClick={() => navigate(paths.home)}>
-              홈으로
-            </Button>
-            {getLastToken() && (
-              <Button full variant="outline" color="green" onClick={() => navigate(paths.share(getLastToken()!))}>
-                내 제보 현황
-              </Button>
-            )}
-          </div>
-        </BottomCTA>
-      ) : (
-        <BottomCTA>
-          <Button full onClick={() => navigate(paths.home)}>
+          <Button full onClick={() => navigate(paths.recruit)}>
             나도 산타 지원하기
           </Button>
         </BottomCTA>
