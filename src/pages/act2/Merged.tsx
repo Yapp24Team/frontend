@@ -4,8 +4,8 @@ import { api } from '../../lib/api'
 import { navigate } from '../../lib/router'
 import type { Exchange } from '../../lib/types'
 import { BottomCTA, Button, Page } from '../../components/ui'
-import { GiftMerge, NoticeUnfold, confettiBurst } from '../../components/motion'
-import { CountUp, EmptyState, Head, Sparkles, Wait, stripNoticeTitle } from './shared'
+import { GiftMerge, NoticeUnfold, Stamp, confettiBurst } from '../../components/motion'
+import { CountUp, EmptyState, Head, Pop, Sparkles, Wait, stripNoticeTitle } from './shared'
 import { HalfGiftArt } from '../../components/art'
 
 export default function Merged({ token }: { token: string }) {
@@ -13,6 +13,12 @@ export default function Merged({ token }: { token: string }) {
   const [failed, setFailed] = useState(false)
   const [merged, setMerged] = useState(false)
   const [tries, setTries] = useState(0)
+  const [step, setStep] = useState<'gift' | 'next'>('gift')
+
+  const goStep = (s: 'gift' | 'next') => {
+    setStep(s)
+    window.scrollTo({ top: 0 })
+  }
 
   useEffect(() => {
     let alive = true
@@ -60,6 +66,8 @@ export default function Merged({ token }: { token: string }) {
   const matchScore = 80 + (Array.from(ex.completedName ?? ex.fromGift.name).reduce((a, c) => a + c.charCodeAt(0), 0) % 21)
   const toName = ex.toSanta?.codename ?? '산타 본부'
 
+  if (step === 'next') return <NextStep onBack={() => goStep('gift')} />
+
   return (
     <Page bg="snow">
       <div className="a2-body">
@@ -100,14 +108,6 @@ export default function Merged({ token }: { token: string }) {
               </NoticeUnfold>
             ) : null}
 
-            <motion.p
-              className="a2-next"
-              initial={{ opacity: 0, y: 20, scale: 0.9 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ delay: 0.8, type: 'spring', stiffness: 300, damping: 14 }}
-            >
-              반쪽은 채웠는데, 아직 선물 받을 사람이 없는 사람들이 있다
-            </motion.p>
           </>
         ) : null}
       </div>
@@ -115,8 +115,8 @@ export default function Merged({ token }: { token: string }) {
       {merged ? (
         <BottomCTA>
           <div className="a2-cta">
-            <Button full color="red" onClick={() => navigate('/donate')}>
-              인사팀 공지 확인
+            <Button full color="red" onClick={() => goStep('next')}>
+              그런데, 인사팀에서 연락이 왔습니다
             </Button>
             <Button full variant="ghost" color="green" onClick={() => navigate('/gift')}>
               또 다른 솔로 친구 제보하기
@@ -124,6 +124,85 @@ export default function Merged({ token }: { token: string }) {
           </div>
         </BottomCTA>
       ) : null}
+    </Page>
+  )
+}
+
+/** 후원 직전 단계: 아직 정식 산타가 아니라는 떡밥 */
+function NextStep({ onBack }: { onBack: () => void }) {
+  const rows = [
+    { label: '입사 면접', state: '통과', ok: true },
+    { label: '반쪽 선물 완성', state: '완료', ok: true },
+    { label: '배달 실적', state: '0건', ok: false },
+  ]
+  return (
+    <Page bg="snow">
+      <div className="a2-body">
+        <Head eyebrow="산타 인사팀 · 긴급" mood="shock" title="잠깐, 아직 끝나지 않았습니다" />
+
+        <Pop i={1}>
+          <section className="a2-review">
+            <p className="a2-review-title">정식 산타 채용 심사표</p>
+            <ul className="a2-review-list">
+              {rows.map((r, i) => (
+                <motion.li
+                  key={r.label}
+                  className={r.ok ? 'ok' : 'no'}
+                  initial={{ opacity: 0, x: -16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.4 + i * 0.35, type: 'spring', stiffness: 320, damping: 18 }}
+                >
+                  <span className="a2-review-mark" aria-hidden>
+                    {r.ok ? '✓' : '✕'}
+                  </span>
+                  <span className="a2-review-label">{r.label}</span>
+                  <b>{r.state}</b>
+                </motion.li>
+              ))}
+            </ul>
+            <div className="a2-review-stamp">
+              <Stamp text="보류" delay={1.6} />
+            </div>
+          </section>
+        </Pop>
+
+        <div className="a2-story">
+          {[
+            '산타가 쓰러진 사이, 배달 명단 맨 아래에 아직 이름이 남아 있습니다.',
+            '올해 크리스마스, 누구에게도 선물을 받지 못할 사람들입니다.',
+            '당신에게는 반쪽을 채워 줄 친구가 있었지만, 이들에게는 그 반쪽조차 없습니다.',
+          ].map((line, i) => (
+            <motion.p
+              key={i}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 2.2 + i * 0.7, duration: 0.5, ease: 'easeOut' }}
+            >
+              {line}
+            </motion.p>
+          ))}
+        </div>
+
+        <motion.p
+          className="a2-next"
+          initial={{ opacity: 0, y: 20, scale: 0.9 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ delay: 4.4, type: 'spring', stiffness: 300, damping: 14 }}
+        >
+          반쪽은 채웠는데, 아직 선물 받을 사람이 없는 사람들이 있다
+        </motion.p>
+      </div>
+
+      <BottomCTA>
+        <div className="a2-cta">
+          <Button full color="red" onClick={() => navigate('/donate')}>
+            마지막 관문: 인사팀 공지 확인
+          </Button>
+          <Button full variant="ghost" color="green" onClick={onBack}>
+            완성 선물 다시 보기
+          </Button>
+        </div>
+      </BottomCTA>
     </Page>
   )
 }

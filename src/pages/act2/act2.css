@@ -570,3 +570,78 @@
   justify-content: center;
   padding: 4px 0;
 }
+
+/* 합체 다음 단계: 정식 채용 심사표 + 스토리 */
+.a2-review {
+  position: relative;
+  padding: 20px 18px 18px;
+  border: 2px solid var(--green-20);
+  border-radius: var(--radius-l);
+  background: var(--gold-105);
+  box-shadow: 0 6px 0 var(--green-80);
+  color: var(--gray-10);
+}
+.a2-review-title {
+  margin: 0 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--red-20);
+  font-family: var(--font-brand);
+  font-size: var(--fs-sub3);
+  color: var(--red-20);
+  text-align: center;
+}
+.a2-review-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.a2-review-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-s);
+  background: var(--white);
+  font-size: var(--fs-body2);
+}
+.a2-review-list li b {
+  margin-left: auto;
+  font-family: var(--font-brand);
+}
+.a2-review-list li.ok b { color: var(--green-20); }
+.a2-review-list li.no { background: var(--red-100); }
+.a2-review-list li.no b { color: var(--red-20); }
+.a2-review-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--white);
+  background: var(--green-20);
+}
+.a2-review-list li.no .a2-review-mark { background: var(--red-20); }
+.a2-review-stamp {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-10%);
+  pointer-events: none;
+}
+.a2-story {
+  display: grid;
+  gap: 10px;
+  padding: 0 4px;
+}
+.a2-story p {
+  margin: 0;
+  font-size: var(--fs-body2);
+  line-height: 1.65;
+  color: var(--white);
+  text-align: center;
+  word-break: keep-all;
+}
