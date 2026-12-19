@@ -18,7 +18,6 @@
 .deptbar__name { font-family: var(--font-brand); font-weight: 400; color: var(--red-10); }
 .deptbar--hospital .deptbar__name { color: var(--green-10); }
 .deptbar--post .deptbar__name { color: var(--gold-10); }
-.deptbar--plaza .deptbar__name { color: var(--green-20); }
 .deptbar__step {
   margin-left: 2px;
   padding: 2px 8px;
@@ -56,32 +55,23 @@
 }
 .deptbar__home:active img { transform: scale(0.94); }
 
-/* 메시지함 버튼 */
-.deptbar__inbox {
-  position: relative;
-  min-height: 40px;
-  padding: 8px 14px;
-  border-radius: 999px;
+/* 뒤로가기와 소리 버튼 */
+.deptbar__left { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.deptbar__back,
+.deptbar__sound {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 12px;
   border: 2px solid var(--gold-80);
   background: var(--gold-105);
   color: var(--red-10);
-  font-family: var(--font-body);
-  font-size: var(--fs-btn);
-  font-weight: 700;
   cursor: pointer;
 }
-.deptbar__inbox:active { transform: translateY(1px); }
-.deptbar__badge {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: var(--red-20);
-  color: var(--white);
-  font-size: 12px;
-  line-height: 20px;
-  text-align: center;
-}
+.deptbar__back svg rect,
+.deptbar__sound svg rect { fill: currentColor; }
+.deptbar__sound[aria-pressed='false'] { color: var(--gray-6); }
+.deptbar__back:active,
+.deptbar__sound:active { transform: translateY(1px); }

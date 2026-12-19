@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { Page, Button, BottomCTA, TextField, DeptBar, toast } from '../../components/ui'
-import { GiftIcon } from '../../components/art'
+import { GiftIcon, Envelope } from '../../components/art'
+import { pendingCount } from '../../components/ui/DeptBar'
 import { api } from '../../lib/api'
 import { navigate } from '../../lib/router'
 import { getSanta } from '../../lib/session'
 import { Pop, Bob, Sparkles, CountUp } from './fx'
-import Resume from '../act3/Resume'
+import { STEPS, clearProgress, resumeTarget } from '../act3/progress'
 import './Landing.css'
 
 const ROWS: [string, string][] = [
@@ -20,9 +21,28 @@ export default function Landing() {
   const [nickname, setNickname] = useState(() => localStorage.getItem('nickname') ?? '')
   const [count, setCount] = useState<number | null>(null)
   const [wink, setWink] = useState(false)
+  const [, setTick] = useState(0)
   const santa = getSanta()
-  // 다시 접속한 산타는 이어하기 화면부터 (처음부터 다시 누르면 기존 첫 화면)
-  const [resume, setResume] = useState(() => !!santa)
+  const target = santa ? resumeTarget() : null
+  const done = !!santa?.promoted
+  const [mail, setMail] = useState(0)
+  useEffect(() => {
+    if (!santa) return
+    let alive = true
+    api
+      .inbox(santa.id)
+      .then((box) => alive && setMail(pendingCount(box)))
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [santa?.id])
+  const restart = () => {
+    if (!window.confirm('이 기기에 저장된 진행 기록이 지워집니다. 처음부터 다시 지원할까요?')) return
+    clearProgress()
+    setNickname('')
+    setTick((n) => n + 1)
+  }
 
   useEffect(() => {
     let seen = false
@@ -50,8 +70,6 @@ export default function Landing() {
     }
   }, [])
 
-  if (resume) return <Resume onRestart={() => setResume(false)} />
-
   const apply = () => {
     const name = nickname.trim()
     if (!name) {
@@ -75,6 +93,35 @@ export default function Landing() {
           </div>
         </Pop>
 
+        {santa && target ? (
+          <Pop i={1}>
+            <section className="landing-me">
+              {/* 메시지함은 여기 편지 한 통으로만 들어간다 */}
+              <button type="button" className="landing-mail" onClick={() => navigate('/inbox')} aria-label={`메시지함${mail ? `, 새 소식 ${mail}개` : ''}`}>
+                <Envelope size={56} open={mail > 0} />
+                <span className="landing-mail-label">메시지함</span>
+                {mail > 0 && <span className="landing-mail-badge">{mail}</span>}
+              </button>
+              <h1 className="landing-me-title">{santa.nickname} 산타</h1>
+              <p className="landing-me-name">{santa.codename}</p>
+              <p className="landing-me-sub">{done ? '정식 산타 발령 완료' : `진행 중: ${STEPS[target.step]}`}</p>
+              <ol className="landing-me-steps" aria-label="진행 단계">
+                {STEPS.map((label, i) => {
+                  const state = done || i < target.step ? 'done' : i === target.step ? 'now' : 'todo'
+                  return (
+                    <li key={label} className={`landing-me-step is-${state}`}>
+                      <i />
+                      <span>{label}</span>
+                    </li>
+                  )
+                })}
+              </ol>
+              <button type="button" className="landing-restart" onClick={restart}>
+                처음부터 다시
+              </button>
+            </section>
+          </Pop>
+        ) : (
         <Pop i={1}>
           <div className="landing-poster">
             <p className="landing-tag">산타 인사팀 채용공고 제2026-1224호</p>
@@ -103,6 +150,7 @@ export default function Landing() {
             <p className="landing-note">* 인력난으로 전원 합격</p>
           </div>
         </Pop>
+        )}
 
         {count !== null && (
           <Pop i={2}>
@@ -117,13 +165,10 @@ export default function Landing() {
 
       </div>
       <BottomCTA>
-        {santa ? (
+        {santa && target ? (
           <>
-            <Button full color="red" onClick={() => navigate('/gift')}>
-              솔로 친구에게 반쪽 보내기
-            </Button>
-            <Button full variant="outline" color="green" onClick={() => navigate('/inbox')}>
-              메시지함
+            <Button full color="red" onClick={() => navigate(target && !done ? target.path : '/gift')}>
+              {target && !done ? `이어서 하기 · ${STEPS[target.step]}` : '솔로 친구에게 반쪽 보내기'}
             </Button>
           </>
         ) : (

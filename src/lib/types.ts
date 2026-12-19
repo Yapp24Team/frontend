@@ -18,6 +18,7 @@ export type Santa = {
   fitness: number
   promoted: boolean
   report: Report
+  giftType: GiftType // 면접 답변으로 정해지는 내 반쪽 (6종 중 하나)
 }
 export type SantaRef = { id: number; codename: string }
 export type Exchange = {
@@ -32,6 +33,7 @@ export type Exchange = {
   completed: boolean
   completedName: string | null
   completedStory: string | null
+  matched: boolean | null // 답례 반쪽이 같은 종류면 true, 다르면 false, 아직이면 null
 }
 export type QA = { question: string; answer: string }
 export type Tier = '눈사람' | '나무' | '돌' | '황금'
@@ -56,6 +58,7 @@ export type TrackedExchange = {
   repliedAt: string | null
   friendCodename: string | null
   completedName: string | null
+  matched: boolean | null
 }
 export type OrnamentShape = 'red' | 'green' | 'star' | 'bell' | 'candy' | 'sock'
 export type Ornament = { id: number; santaId: number; codename: string; shape: OrnamentShape; message: string; x: number; y: number }
@@ -76,7 +79,7 @@ export const GIFTS: { type: GiftType; name: string; description: string }[] = [
   { type: 'mitten', name: '벙어리장갑 한 짝', description: '끈이 반으로 잘린 장갑. 나머지 한 짝은 어디에' },
   { type: 'bungeoppang', name: '붕어빵 반 마리', description: '머리일까 꼬리일까. 팥은 공평하게 반' },
   { type: 'sock', name: '수면양말 한 짝', description: '짝 잃은 수면양말. 한쪽 발만 따뜻함' },
-  { type: 'ssangssangbar', name: '쌍쌍바 반쪽', description: '원래 둘이 나눠 먹는 아이스크림의 한쪽' },
+  { type: 'ssangssangbar', name: '아이스크림 반쪽', description: '원래 둘이 나눠 먹는 아이스크림의 한쪽' },
   { type: 'airpod', name: '에어팟 한 쪽', description: '한쪽 귀로만 듣는 캐럴. 나머지 한 쪽은 행방불명' },
   { type: 'heart', name: '반쪽 하트', description: '금 간 하트의 한쪽. 나머지 반은 아직 미배송' },
   { type: 'chopstick', name: '젓가락 한 짝', description: '혼자서는 집을 수 없는 운명' },
@@ -93,5 +96,9 @@ export type ReceivedExchange = {
   completed: boolean
   completedName: string | null
   receivedAt: string
+  matched: boolean | null
 }
 export type Inbox = { sent: TrackedExchange[]; received: ReceivedExchange[] }
+
+// 면접 답변으로 뽑히는 반쪽 6종 (백엔드 GiftTypes.DRAW 와 같은 순서)
+export const DRAW_TYPES: GiftType[] = ['mitten', 'bungeoppang', 'sock', 'ssangssangbar', 'heart', 'ring']

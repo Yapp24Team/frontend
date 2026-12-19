@@ -322,3 +322,6 @@ export function FadeSlide({ children, k }: { children: ReactNode; k: string }) {
     </AnimatePresence>
   )
 }
+
+// 스텁: 연출 세션이 교체한다. export 이름과 props 는 바꾸지 않는다.
+export { GiftGacha, GiftMatch } from './gacha'

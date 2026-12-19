@@ -68,6 +68,38 @@ export default function Merged({ token }: { token: string }) {
     )
   }
 
+  if (ex.matched === false) {
+    return (
+      <Page bg="snow">
+        <DeptBar />
+        <div className="a2-body">
+          <Head eyebrow="짝이 달라요" mood="sad" title="짝이 맞지 않았습니다" sub="다른 친구와 다시 합쳐보세요" />
+          <Pop i={1}>
+            <div className="a2-rv-miss">
+              <div>
+                <HalfGiftArt type={ex.fromGift.type} size={96} side="left" />
+                <b>{ex.fromGift.name}</b>
+                <span>내 반쪽</span>
+              </div>
+              <div>
+                <HalfGiftArt type={ex.toGift.type} size={96} side="right" />
+                <b>{ex.toGift.name}</b>
+                <span>친구 반쪽</span>
+              </div>
+            </div>
+          </Pop>
+        </div>
+        <BottomCTA>
+          <div className="a2-cta">
+            <Button full color="red" onClick={() => navigate('/gift')}>
+              다른 친구에게 보내기
+            </Button>
+          </div>
+        </BottomCTA>
+      </Page>
+    )
+  }
+
   const matchScore = 80 + (Array.from(ex.completedName ?? ex.fromGift.name).reduce((a, c) => a + c.charCodeAt(0), 0) % 21)
   const toName = ex.toSanta?.codename ?? '산타 본부'
   const toDesc = /^익명의 산타/.test(toName)

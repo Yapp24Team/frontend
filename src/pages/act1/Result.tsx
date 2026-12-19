@@ -178,7 +178,7 @@ export default function Result() {
           합격 통지서 저장
         </Button>
         <Button full color="red" onClick={go}>
-          {token ? '답례 반쪽 보내러 가기' : '반쪽 보내러 가기'}
+          {token ? '선물상자 열러 가기' : '반쪽 보내러 가기'}
         </Button>
       </BottomCTA>
     </Page>
