@@ -137,3 +137,14 @@
   padding-top: 28px;
   background: linear-gradient(180deg, transparent 0, var(--cta-bg, var(--green-5)) 24px);
 }
+
+/* 피그마 로고 (솔로의 조건) */
+.landing-logo-img {
+  display: block;
+  width: min(78vw, 300px);
+  height: auto;
+  margin: 0 auto;
+  image-rendering: pixelated;
+  transition: transform 0.2s;
+}
+.landing-logo-img.is-wink { transform: rotate(-3deg) scale(1.03); }

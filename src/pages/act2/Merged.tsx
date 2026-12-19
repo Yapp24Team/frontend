@@ -43,7 +43,7 @@ export default function Merged({ token }: { token: string }) {
   if (!ex || !ex.toGift) {
     return (
       <Page bg="snow">
-        <DeptBar dept="post" step="4/5" />
+        <DeptBar dept="hr" step="4/5" />
         {failed ? (
           <EmptyState
             title="선물을 찾지 못했습니다"
@@ -80,7 +80,7 @@ export default function Merged({ token }: { token: string }) {
 
   return (
     <Page bg="snow">
-      <DeptBar dept="post" step="4/5" />
+      <DeptBar dept="hr" step="4/5" />
       <div className="a2-body">
         <Head eyebrow="선물 완성" mood={merged ? 'happy' : 'shock'} title={merged ? '두 반쪽이 하나가 되었습니다' : '두 반쪽을 합치는 중입니다'} />
 

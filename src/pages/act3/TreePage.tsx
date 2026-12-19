@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { api, ApiError } from '../../lib/api'
-import { getSanta, getLastToken } from '../../lib/session'
+import { getSanta } from '../../lib/session'
 import { navigate } from '../../lib/router'
 import type { Ornament, OrnamentShape, Tree } from '../../lib/types'
 import { Page, Button, BottomCTA, Loading, TextField, DeptBar, toast } from '../../components/ui'
@@ -289,24 +289,7 @@ export default function TreePage() {
         )}
       </div>
 
-      {santa ? (
-        // 광장은 끝이 아니라 허브다. 다른 솔로 친구에게 또 보내거나 처음으로 돌아갈 수 있게 한다
-        <BottomCTA>
-          <Button full color="red" onClick={() => navigate('/gift')}>
-            다른 솔로 친구에게 반쪽 보내기
-          </Button>
-          <div className="tp-nav">
-            <Button full variant="outline" color="green" onClick={() => navigate('/')}>
-              홈으로
-            </Button>
-            {getLastToken() && (
-              <Button full variant="outline" color="green" onClick={() => navigate(`/share/${getLastToken()}`)}>
-                내 제보 현황
-              </Button>
-            )}
-          </div>
-        </BottomCTA>
-      ) : (
+      {!santa && (
         <BottomCTA>
           <Button full onClick={() => navigate('/')}>
             나도 산타 지원하기

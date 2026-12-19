@@ -1,4 +1,4 @@
-import type { Exchange, Gift, GiftType, Ornament, OrnamentShape, QA, Santa, Statue, TrackedExchange, Tree } from './types'
+import type { Exchange, Gift, GiftType, Inbox, Ornament, OrnamentShape, QA, Santa, Statue, TrackedExchange, Tree } from './types'
 
 // 배포에서는 vercel.json rewrite가, 로컬에서는 vite proxy가 /api를 백엔드로 넘긴다
 const BASE = import.meta.env.VITE_API_BASE ?? ''
@@ -54,6 +54,8 @@ export const api = {
   epitaphSuggestions: (santaId: number) =>
     req<{ suggestions: string[] }>('POST', `/santas/${santaId}/epitaph-suggestions`),
   openExchange: (token: string, santaId?: number) => req<{ ok: boolean }>('POST', `/exchanges/${token}/open`, { santaId }),
+  // 메시지함: 보낸 제보 현황과 받은 반쪽
+  inbox: (santaId: number) => req<Inbox>('GET', `/santas/${santaId}/inbox`),
   sentExchanges: (santaId: number) => req<TrackedExchange[]>('GET', `/santas/${santaId}/exchanges`),
   ornaments: () => req<{ ornaments: Ornament[] }>('GET', '/ornaments'),
   hangOrnament: (b: { santaId: number; shape: OrnamentShape; message: string; x: number; y: number }) =>

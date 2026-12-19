@@ -41,7 +41,7 @@ export default function Reply({ token }: { token: string }) {
   if (busy) {
     return (
       <Page bg="snow">
-        <DeptBar dept="post" step="3/5" />
+        <DeptBar dept="hr" step="3/5" />
         <Wait message="두 반쪽을 하나로 엮는 중입니다" />
       </Page>
     )
@@ -49,9 +49,9 @@ export default function Reply({ token }: { token: string }) {
 
   return (
     <Page bg="snow">
-      <DeptBar dept="post" step="3/5" />
+      <DeptBar dept="hr" step="3/5" />
       <div className="a2-body">
-        <Head eyebrow="북극 우체국 답례 접수" mood="happy" title="나의 반쪽으로 답례해 주십시오" sub="반쪽 선물을 고르고 한마디를 남겨 주십시오. 맞제보 한 줄은 선택입니다. 우체국은 분실물에 한해서만 책임집니다." />
+        <Head eyebrow="답례 접수" mood="happy" title="나의 반쪽으로 답례해 주십시오" sub="반쪽 선물을 고르고 한마디를 남겨 주십시오. 맞제보 한 줄은 선택입니다." />
         <GiftPicker value={type} onChange={setType} />
         <Pop i={4}>
           <div className="a2-stack">

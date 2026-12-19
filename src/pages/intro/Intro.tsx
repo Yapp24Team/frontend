@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { navigate } from '../../lib/router'
 import './intro.css'
 
-// 프롤로그: 산타를 구하라 (Figma "산타도 솔로야 v3 / 00 프롤로그")
+// 프롤로그: 산타를 구하라 (Figma "솔로의 조건 v3 / 00 프롤로그")
 // 01 산타가 쓰러졌다 → 02 북극의원 진단서 → 03 배달 금지 → 04 산타의 외침 → 05 구인공고
 
 /** 일러스트 한 겹. inset 은 Figma 프레임 기준 비율(위 오른쪽 아래 왼쪽) */
@@ -266,7 +266,7 @@ export default function Intro() {
               ‹
             </button>
           )}
-          <span className="pro-brand">산타도 솔로야</span>
+          <span className="pro-brand">솔로의 조건</span>
           {step < LAST ? (
             <button type="button" className="pro-skip" onClick={() => setStep(LAST)}>
               건너뛰기
