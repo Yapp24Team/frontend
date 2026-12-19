@@ -1,3 +1,4 @@
+import { GIFTS, type GiftType } from './types'
 import { useSyncExternalStore } from 'react'
 
 function subscribe(cb: () => void) {
@@ -29,6 +30,14 @@ export function match(pattern: string, path: string): Record<string, string> | n
   return params
 }
 
-export function shareUrl(token: string) {
-  return `${window.location.origin}/x/${token}`
+/** 친구에게 보내는 링크. 선물 종류를 붙여 두면 받는 쪽이 API 를 기다리지 않고 바로 선물깡을 보여준다 */
+export function shareUrl(token: string, giftType?: string) {
+  const q = giftType ? `?gift=${encodeURIComponent(giftType)}` : ''
+  return `${window.location.origin}/x/${token}${q}`
+}
+
+/** 공유 링크의 ?gift= 값을 선물 종류로 읽는다. 모르는 값이면 null */
+export function giftTypeFromUrl(): GiftType | null {
+  const v = new URLSearchParams(window.location.search).get('gift')
+  return GIFTS.some((g) => g.type === v) ? (v as GiftType) : null
 }

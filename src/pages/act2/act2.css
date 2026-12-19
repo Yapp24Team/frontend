@@ -563,3 +563,10 @@
   align-items: center;
   gap: 4px;
 }
+
+/* 공유 링크 진입: 산타 자격 확인 도장 */
+.a2-qualify {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0;
+}

@@ -1,0 +1,148 @@
+/* 공유 링크 진입: 선물깡 */
+
+.ub {
+  min-height: calc(100dvh - 80px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-family: var(--font-body);
+  color: var(--white);
+}
+
+.ub-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.ub-eyebrow {
+  margin: 0 0 6px;
+  font-size: var(--fs-cap);
+  color: var(--gold-60);
+  letter-spacing: 0.06em;
+}
+
+.ub-title {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: var(--fs-title4);
+  line-height: 1.3;
+  color: var(--gold-45);
+  text-shadow: 2px 2px 0 var(--red-10);
+}
+
+.ub-box {
+  position: relative;
+  padding: 24px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ub-box:disabled {
+  cursor: progress;
+}
+
+.ub-box:focus-visible {
+  outline: 3px solid var(--gold-45);
+  outline-offset: 4px;
+  border-radius: var(--radius-l);
+}
+
+.ub-hint {
+  margin: 0;
+  font-size: var(--fs-body2);
+  color: var(--gold-80);
+  animation: ub-blink 1.4s ease-in-out infinite;
+}
+
+@keyframes ub-blink {
+  50% { opacity: 0.45; }
+}
+
+.ub-gift {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 220px;
+  height: 220px;
+}
+
+.ub-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 214 102 / 0.55) 0%, transparent 65%);
+  animation: ub-glow 2.4s ease-in-out infinite;
+}
+
+@keyframes ub-glow {
+  50% { transform: scale(1.12); opacity: 0.7; }
+}
+
+.ub-desc {
+  margin: 8px 0 0;
+  font-size: var(--fs-body2);
+  line-height: 1.5;
+  color: var(--gray-1);
+  word-break: keep-all;
+}
+
+.ub-half {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: var(--fs-sub1);
+  color: var(--white);
+}
+
+.ub-from {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: var(--radius-m);
+  background: var(--gold-105);
+  color: var(--gray-10);
+}
+
+.ub-from-name {
+  font-size: var(--fs-cap);
+  color: var(--gray-6);
+}
+
+.ub-from-msg {
+  margin: 6px 0 0;
+  font-size: var(--fs-body1);
+  font-weight: 700;
+  word-break: keep-all;
+}
+
+.ub-next {
+  width: 100%;
+}
+
+.ub-next-btn {
+  width: 100%;
+  min-height: var(--touch);
+  padding: 14px;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: var(--red-20);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: var(--fs-body1);
+  font-weight: 700;
+  box-shadow: 0 4px 0 var(--red-10);
+  cursor: pointer;
+}
+
+.ub-next-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--red-10);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ub-hint, .ub-glow { animation: none; }
+}

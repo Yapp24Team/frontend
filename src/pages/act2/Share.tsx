@@ -40,7 +40,7 @@ export default function Share({ token }: { token: string }) {
   }, [token, tries])
 
   const friend = ex?.friendName ?? '친구'
-  const link = shareUrl(token)
+  const link = shareUrl(token, ex?.fromGift.type ?? getGift()?.type)
   const message = `[산타 인사팀] ${friend}님, 솔로로 제보되셨습니다 ${link}`
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
 
