@@ -11,7 +11,7 @@ import './act3.css'
 const PLACES = [
   { title: '어린이에게 선물', desc: '따뜻한 연말을 선물해요', icon: 'certificate', org: '초록우산 산타원정대', url: 'https://santa.chorogusan.or.kr' },
   { title: '보호 동물에게 선물', desc: '따뜻한 겨울을 함께해요', icon: 'ribbon', org: '동물자유연대', url: 'https://www.animals.or.kr' },
-  { title: '물품으로 직접 배달하기', desc: '쇼핑몰에서 사서 보내고 인증해요', icon: 'gift', org: '', url: '' }, // GiftShop 으로 간다
+  { title: '물품으로 직접 배달하기', desc: '고르고 결제하면 상자째 배달돼요', icon: 'gift', org: '', url: '' }, // GiftShop 으로 간다
 ]
 
 /** UI-23 후원 선택 */

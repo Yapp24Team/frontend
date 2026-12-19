@@ -29,3 +29,15 @@
 .gs-steps .on { color: var(--plum); }
 .gs-steps .on i { background: var(--red); color: var(--white); }
 .gs-mock { margin: 0; color: var(--plum); font-size: calc(12 * var(--t)); line-height: 1.4; }
+.gs-small { color: var(--muted); font-size: calc(12 * var(--t)); }
+.gs-box b { color: var(--red); font-weight: 400; }
+.gs-bar { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.gs-bar span { display: block; height: 100%; border-radius: 6px; background: var(--red); transition: width 0.6s ease; }
+.gs-code { padding: calc(10 * var(--v)); border: 1.5px dashed var(--red); border-radius: calc(8 * var(--v)); color: var(--red); font-size: calc(22 * var(--t)); letter-spacing: 1px; text-align: center; user-select: all; }
+.gs-seller { border: 1.5px solid var(--line); }
+.gs-paste { display: flex; gap: 8px; }
+.gs-paste input { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: calc(8 * var(--v)); background: var(--cream-3); font-family: inherit; font-size: 16px; }
+.gs-paste button { flex: none; padding: 0 14px; border: 1.5px solid var(--red); border-radius: calc(8 * var(--v)); background: none; color: var(--red); font-family: inherit; font-size: 14px; }
+.gs-warn { color: var(--red); }
+.gs-steps span { display: flex; flex-direction: column; }
+.gs-steps small { color: var(--muted); font-size: calc(11 * var(--t)); }
