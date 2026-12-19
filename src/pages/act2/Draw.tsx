@@ -6,7 +6,7 @@ import { navigate } from '../../lib/router'
 import { paths } from '../../lib/routes'
 import { getSanta, setLastToken, setPendingToken } from '../../lib/session'
 import { giftImage, giftName } from '../../lib/types'
-import { useProgress } from '../act3/progress'
+import { clearProgress, useProgress } from '../act3/progress'
 import './act2.css'
 
 const OPEN_MS = 2200
@@ -52,8 +52,11 @@ export default function Draw({ token }: { token?: string }) {
   }, [])
 
   useEffect(() => {
-    if (!id) navigate(token ? paths.shareLink(token) : paths.recruit, true)
-  }, [id, token])
+    if (id && type) return
+    // 반쪽 뽑기가 생기기 전에 저장된 산타는 반쪽이 없어 화면이 비므로, 기록을 지우고 다시 지원하게 한다
+    if (id) clearProgress()
+    navigate(token ? paths.shareLink(token) : paths.recruit, true)
+  }, [id, type, token])
 
   useEffect(() => {
     if (!token || !id) return
