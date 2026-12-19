@@ -1,6 +1,7 @@
 import type { Exchange, Gift, GiftType, QA, Santa, Statue, Tree } from './types'
 
-const BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:8080'
+// 배포에서는 vercel.json rewrite가, 로컬에서는 vite proxy가 /api를 백엔드로 넘긴다
+const BASE = import.meta.env.VITE_API_BASE ?? ''
 
 export class ApiError extends Error {
   status: number
