@@ -4,6 +4,7 @@ import Landing from './pages/act1/Landing'
 import Apply from './pages/act1/Apply'
 import Result from './pages/act1/Result'
 import Intro from './pages/intro/Intro'
+import Inbox from './pages/inbox/Inbox'
 import GiftPage from './pages/act2/GiftPage'
 import Share from './pages/act2/Share'
 import FriendReceive from './pages/act2/FriendReceive'
@@ -29,6 +30,7 @@ function Route({ path }: { path: string }) {
   if (match('/donate', path)) return <Donate />
   if (match('/promotion', path)) return <Promotion />
   if (match('/plaza', path)) return <TreePage />
+  if (match('/inbox', path)) return <Inbox />
   if (match('/tree', path)) return <TreePage />
   return <Landing />
 }

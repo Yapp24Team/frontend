@@ -16,7 +16,7 @@ export function Tracker({ item, friend }: { item: TrackedExchange | null; friend
     {
       name: '발송됨',
       time: hhmm(item?.sentAt),
-      desc: '통지서가 북극 우체국을 출발했습니다',
+      desc: '통지서가 산타 인사팀을 출발했습니다',
     },
     {
       name: '열람함',

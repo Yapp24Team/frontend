@@ -85,3 +85,13 @@ export const GIFTS: { type: GiftType; name: string; description: string }[] = [
 
 // 피그마 픽셀 아트 (public/figma). 반쪽과 한 쌍 그림
 export const giftImage = (type: GiftType, kind: 'half' | 'pair' = 'half') => `/figma/gift-${type}-${kind}.png`
+
+export type ReceivedExchange = {
+  token: string
+  fromCodename: string
+  fromGift: Gift
+  completed: boolean
+  completedName: string | null
+  receivedAt: string
+}
+export type Inbox = { sent: TrackedExchange[]; received: ReceivedExchange[] }

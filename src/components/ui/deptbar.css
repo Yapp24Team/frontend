@@ -27,3 +27,61 @@
   color: var(--white);
   font-weight: 600;
 }
+
+/* 왼쪽 위 로고(홈) + 오른쪽 부서 표시 */
+.deptbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.deptbar-row .deptbar { margin: 0; }
+.deptbar__home {
+  flex: none;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  min-height: var(--touch);
+  display: flex;
+  align-items: center;
+}
+.deptbar__home img {
+  height: 40px;
+  width: auto;
+  image-rendering: pixelated;
+  transition: transform 0.15s;
+}
+.deptbar__home:active img { transform: scale(0.94); }
+
+/* 메시지함 버튼 */
+.deptbar__inbox {
+  position: relative;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--gold-80);
+  background: var(--gold-105);
+  color: var(--red-10);
+  font-family: var(--font-body);
+  font-size: var(--fs-btn);
+  font-weight: 700;
+  cursor: pointer;
+}
+.deptbar__inbox:active { transform: translateY(1px); }
+.deptbar__badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--red-20);
+  color: var(--white);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}

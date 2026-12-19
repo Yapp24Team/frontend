@@ -1,23 +1,73 @@
+import { useEffect, useState } from 'react'
+import { api } from '../../lib/api'
+import { navigate, usePath } from '../../lib/router'
+import { getSanta } from '../../lib/session'
+import type { Inbox } from '../../lib/types'
 import './deptbar.css'
 
-// 모든 화면이 "북극 산타 본부" 한 조직 안의 일이라는 것을 보여주는 상단 표시
-const DEPTS = {
-  hr: { name: '산타 인사팀', desc: '채용 · 발령 · 제보' },
-  hospital: { name: '북극의원', desc: '염장 면역 검사' },
-  post: { name: '북극 우체국', desc: '반쪽 배달 · 익명 매칭' },
-  plaza: { name: '산타 광장', desc: '트리 꾸미기 · 동상' },
-} as const
+// 화면 상단 공통 바: 왼쪽 로고(홈), 오른쪽 메시지함. 길 찾기는 이 두 개로 통일한다
+export type Dept = 'hr' | 'hospital' | 'post' | 'plaza'
 
-export type Dept = keyof typeof DEPTS
+const SEEN_KEY = 'seenReplied'
 
-export function DeptBar({ dept, step }: { dept: Dept; step?: string }) {
-  const d = DEPTS[dept]
+export function readSeen(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]') as string[]
+  } catch {
+    return []
+  }
+}
+
+export function markSeen(tokens: string[]) {
+  try {
+    localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(new Set([...readSeen(), ...tokens]))))
+  } catch {
+    // 저장 실패해도 배지만 남을 뿐이다
+  }
+}
+
+/** 답례해야 할 받은 반쪽 + 아직 확인 안 한 답례 도착 */
+export function pendingCount(inbox: Inbox): number {
+  const seen = new Set(readSeen())
+  const toReply = inbox.received.filter((r) => !r.completed).length
+  const replied = inbox.sent.filter((s) => s.status === 'REPLIED' && !seen.has(s.token)).length
+  return toReply + replied
+}
+
+// dept, step 은 기존 호출부 호환용으로만 받는다
+export function DeptBar(_: { dept?: Dept; step?: string }) {
+  const santa = getSanta()
+  const path = usePath()
+  const [count, setCount] = useState(0)
+
+  useEffect(() => {
+    if (!santa) return
+    let alive = true
+    api
+      .inbox(santa.id)
+      .then((box) => alive && setCount(pendingCount(box)))
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [santa?.id, path])
+
   return (
-    <div className={`deptbar deptbar--${dept}`}>
-      <span className="deptbar__hq">북극 산타 본부</span>
-      <span className="deptbar__sep">›</span>
-      <strong className="deptbar__name">{d.name}</strong>
-      {step && <span className="deptbar__step">{step}</span>}
+    <div className="deptbar-row">
+      {/* 홈 화면은 큰 로고가 이미 있으므로 작은 로고는 숨긴다 */}
+      {path === '/' ? (
+        <span />
+      ) : (
+        <button type="button" className="deptbar__home" onClick={() => navigate('/')} aria-label="홈으로">
+          <img src="/figma/logo.png" alt="솔로의 조건" draggable={false} />
+        </button>
+      )}
+      {santa && path !== '/inbox' && (
+        <button type="button" className="deptbar__inbox" onClick={() => navigate('/inbox')}>
+          메시지함
+          {count > 0 && <span className="deptbar__badge" aria-label={`새 소식 ${count}개`}>{count}</span>}
+        </button>
+      )}
     </div>
   )
 }

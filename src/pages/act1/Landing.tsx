@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { Page, Button, BottomCTA, TextField, DeptBar, toast } from '../../components/ui'
-import { SantaMascot, GiftIcon } from '../../components/art'
+import { GiftIcon } from '../../components/art'
 import { api } from '../../lib/api'
 import { navigate } from '../../lib/router'
 import { getSanta } from '../../lib/session'
@@ -64,10 +64,9 @@ export default function Landing() {
         <Pop i={0} from="zoom">
           <div className="landing-hero">
             <Sparkles />
-            <Bob amp={8}>
-              <SantaMascot size={112} mood={wink ? 'wink' : 'idle'} />
+            <Bob amp={6}>
+              <img className={`landing-logo-img${wink ? ' is-wink' : ''}`} src="/figma/logo.png" alt="솔로의 조건" draggable={false} />
             </Bob>
-            <p className="landing-logo">산타도 솔로야</p>
           </div>
         </Pop>
 
@@ -111,32 +110,25 @@ export default function Landing() {
           </Pop>
         )}
 
-        <Pop i={3}>
-          <div className="landing-form">
-            {santa && (
-              <>
-                <button className="landing-link" onClick={() => navigate('/gift')}>
-                  다른 솔로 친구에게 반쪽 보내기
-                </button>
-                <button className="landing-link" onClick={() => navigate('/result')}>
-                  이미 임명되셨나요? 내 합격 통지서 보기
-                </button>
-              </>
-            )}
-            <button className="landing-link" onClick={() => navigate('/plaza')}>
-              산타 광장 구경하기
-            </button>
-            <button className="landing-link" onClick={() => navigate('/intro')}>
-              인트로 다시 보기
-            </button>
-          </div>
-        </Pop>
       </div>
       <BottomCTA>
-        <TextField label="지원자 성함 (닉네임)" value={nickname} onChange={setNickname} onEnter={apply} maxLength={10} placeholder="예: 이불산타" />
-        <Button full color="red" onClick={apply}>
-          지원하기
-        </Button>
+        {santa ? (
+          <>
+            <Button full color="red" onClick={() => navigate('/gift')}>
+              솔로 친구에게 반쪽 보내기
+            </Button>
+            <Button full variant="outline" color="green" onClick={() => navigate('/inbox')}>
+              메시지함
+            </Button>
+          </>
+        ) : (
+          <>
+            <TextField label="지원자 성함 (닉네임)" value={nickname} onChange={setNickname} onEnter={apply} maxLength={10} placeholder="예: 이불산타" />
+            <Button full color="red" onClick={apply}>
+              지원하기
+            </Button>
+          </>
+        )}
       </BottomCTA>
     </Page>
   )
