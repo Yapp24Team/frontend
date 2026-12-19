@@ -1,5 +1,5 @@
 export type Rarity = '흔함' | '희귀' | '전설'
-export type GiftType = 'mitten' | 'bungeoppang' | 'sock' | 'ssangssangbar' | 'airpod' | 'heart' | 'chopstick' | 'ring'
+export type GiftType = 'mitten' | 'bungeoppang' | 'sock' | 'ssangssangbar' | 'airpod' | 'heart'
 export type Gift = { id: number; santaId: number; type: GiftType; name: string; message: string }
 export type Metric = { name: string; score: number; comment: string }
 export type Report = {
@@ -82,8 +82,6 @@ export const GIFTS: { type: GiftType; name: string; description: string }[] = [
   { type: 'ssangssangbar', name: '아이스크림 반쪽', description: '원래 둘이 나눠 먹는 아이스크림의 한쪽' },
   { type: 'airpod', name: '에어팟 한 쪽', description: '한쪽 귀로만 듣는 캐럴. 나머지 한 쪽은 행방불명' },
   { type: 'heart', name: '반쪽 하트', description: '금 간 하트의 한쪽. 나머지 반은 아직 미배송' },
-  { type: 'chopstick', name: '젓가락 한 짝', description: '혼자서는 집을 수 없는 운명' },
-  { type: 'ring', name: '커플링 한 짝', description: '주인 잃은 반지. 사이즈는 묻지 마십시오' },
 ]
 
 // 피그마 픽셀 아트 (public/figma). 반쪽과 한 쌍 그림
@@ -101,4 +99,4 @@ export type ReceivedExchange = {
 export type Inbox = { sent: TrackedExchange[]; received: ReceivedExchange[] }
 
 // 면접 답변으로 뽑히는 반쪽 6종 (백엔드 GiftTypes.DRAW 와 같은 순서)
-export const DRAW_TYPES: GiftType[] = ['mitten', 'bungeoppang', 'sock', 'ssangssangbar', 'heart', 'ring']
+export const DRAW_TYPES: GiftType[] = ['mitten', 'bungeoppang', 'sock', 'ssangssangbar', 'heart', 'airpod']
