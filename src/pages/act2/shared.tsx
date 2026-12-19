@@ -224,3 +224,10 @@ export function Dots() {
 export function errMsg(e: unknown) {
   return e instanceof Error ? e.message : '잠시 후 다시 시도해 주세요.'
 }
+
+/** 카드 제목과 겹치지 않게, AI 통지서 첫 줄이 "…통지서"로 끝나는 제목 줄이면 빼고 돌려준다. */
+export function stripNoticeTitle(text: string) {
+  const [first, ...rest] = text.split('\n')
+  if (!/통지서\s*$/.test(first) || rest.length === 0) return text
+  return rest.join('\n').replace(/^\s*\n/, '')
+}
